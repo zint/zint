@@ -1,4 +1,4 @@
-% win32/README 2026-04-18
+% win32/README.txt 2026-12-09
 
 Visual Studio 2022
 ------------------
@@ -63,9 +63,11 @@ components.
 
 The following requires the "MSVC 2019 32-bit" component to be installed.
 
-As of writing Qt 5.15.2 is the latest release that includes this component and
-is used here. Add the location of this component to your PATH, e.g. (your path
-may differ):
+Qt 5.15.2 is the latest release that includes this component and is used here.
+(If you do not see "Qt 5.15.2" in the "Qt for Development" > "Qt" list, make
+sure the "Archive" checkbox is ticked in the "Show" dropdown.)
+
+Add the location of this component to your PATH, e.g. (your path may differ):
 
   set "PATH=C:\Qt\5.15.2\msvc2019\bin;%PATH%"
 

@@ -1,4 +1,4 @@
-Version 2.16.0.9 (dev) not released yet (2026-12-06)
+Version 2.16.0.9 (dev) not released yet (2026-12-09)
 ====================================================
 
 **Incompatible changes**
@@ -61,6 +61,7 @@ Changes
 - EPS: add "%%HiResBoundingBox" comment with 4dp dims to allow more precise
   layout in apps that recognize it, and use 4dp not 2dp for rectangles similarly
   (ticket #364, props York Micha)
+- "win32/README" renamed to "win32/README.txt"
 
 Bugs
 ----

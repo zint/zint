@@ -225,7 +225,7 @@ The distributed binaries are built with Microsoft Visual Studio 2015 and both
 require the Visual C runtime DLL "VCRUNTIME140.dll". `qtZint.exe` also requires
 the Visual C++ runtime DLL "MSVCP140.dll".
 
-To build Zint on Windows from source, see `"win32/README"`.
+To build Zint on Windows from source, see `"win32/README.txt"`.
 
 ## 2.4 Apple macOS
 
