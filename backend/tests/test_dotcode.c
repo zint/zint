@@ -59,16 +59,17 @@ static void test_large(const testCtx *const p_ctx) {
         /* 10*/ { 30, '\001', 71, 0, "", 1, 1, "Codeword length 72, ECC length 39, for ND + 1 == 112" },
         /* 11*/ { -1, '0', 1968, 0, "", 1, 1, "" },
         /* 12*/ { -1, '0', 1969, ZINT_ERROR_INVALID_OPTION, "Error 528: Resulting symbol width '201' is too large (maximum 200)", 1, 1, "" },
-        /* 13*/ { -1, 'A', 984, 0, "", 1, 1, "" },
-        /* 14*/ { -1, 'A', 985, ZINT_ERROR_INVALID_OPTION, "Error 528: Resulting symbol width '201' is too large (maximum 200)", 1, 1, "" },
-        /* 15*/ { -1, '\240', 820, 0, "", 0, 899, "BWIPP limit now 2000 (== 500 with caret escaping) TODO: suggest change to BWIPP" },
-        /* 16*/ { -1, '\240', 821, ZINT_ERROR_INVALID_OPTION, "Error 528: Resulting symbol width '201' is too large (maximum 200)", 1, 899, "" },
+        /* 13*/ { -1, '0', 4500, ZINT_ERROR_INVALID_OPTION, "Error 528: Resulting symbol width '303' is too large (maximum 200)", 1, 1, "Height > 200 also" },
+        /* 14*/ { -1, 'A', 984, 0, "", 1, 1, "" },
+        /* 15*/ { -1, 'A', 985, ZINT_ERROR_INVALID_OPTION, "Error 528: Resulting symbol width '201' is too large (maximum 200)", 1, 1, "" },
+        /* 16*/ { -1, '\240', 820, 0, "", 0, 899, "BWIPP limit now 2000 (== 500 with caret escaping) TODO: suggest change to BWIPP" },
+        /* 17*/ { -1, '\240', 821, ZINT_ERROR_INVALID_OPTION, "Error 528: Resulting symbol width '201' is too large (maximum 200)", 1, 899, "" },
     };
     const int data_size = ARRAY_SIZE(data);
     int i, length, ret;
     struct zint_symbol *symbol = NULL;
 
-    char data_buf[4096];
+    char data_buf[8192];
 
     char escaped[8192];
     char cmp_buf[50000] ZINT_TESTUTIL_SANITIZEM_INIT;
