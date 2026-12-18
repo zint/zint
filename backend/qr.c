@@ -1778,7 +1778,7 @@ INTERNAL int zint_qrcode(struct zint_symbol *symbol, struct zint_seg segs[], con
     }
 
     /* Ensure maximum error correction capacity unless user-specified */
-    if (symbol->option_1 == -1 || symbol->option_1 - 1 != ecc_level) {
+    if (symbol->option_1 == -1 || symbol->option_1 != ecc_level + 1) {
         if (est_binlen <= qr_data_codewords[QR_LEVEL_H][version - 1] * 8) {
             ecc_level = QR_LEVEL_H;
         } else if (est_binlen <= qr_data_codewords[QR_LEVEL_Q][version - 1] * 8) {
@@ -2271,7 +2271,7 @@ INTERNAL int zint_microqr(struct zint_symbol *symbol, unsigned char source[], in
     }
 
     /* If there is enough unused space then increase the error correction level, unless user-specified */
-    if (version && (symbol->option_1 == -1 || symbol->option_1 - 1 != ecc_level)) {
+    if (version && (symbol->option_1 == -1 || symbol->option_1 != ecc_level + 1)) {
         if (binary_count[version] <= microqr_data[QR_LEVEL_Q][version][0]) {
             ecc_level = QR_LEVEL_Q;
         } else if (binary_count[version] <= microqr_data[QR_LEVEL_M][version][0]) {
