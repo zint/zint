@@ -112,6 +112,7 @@ Bugs
   György)
 - GS1: gs1_cset64: fix padding mod 3 -> 4 (GS1 Barcode Syntax Dictionary issue
   #29, props Thibaut MÉLEN)
+- CODEONE: stop at first segment that overflows capacity (props htjulia)
 
 
 Version 2.16.0 (2025-12-19)

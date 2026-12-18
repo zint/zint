@@ -3668,6 +3668,53 @@ static void test_fuzz(const testCtx *const p_ctx) {
     testFinish();
 }
 
+/* An overflowing segment used to be silently dropped, with encoding restarting from the next segment */
+static void test_segs_too_long(const testCtx *const p_ctx) {
+    int debug = p_ctx->debug;
+
+    static unsigned char long_data[4000];
+    static unsigned char hello[] = "HELLO";
+    struct zint_seg segs[3];
+    static const int seg_counts[] = { 2, 3 };
+    const int data_size = ARRAY_SIZE(seg_counts);
+    int i, ret;
+    struct zint_symbol *symbol = NULL;
+
+    testStartSymbol(p_ctx->func_name, &symbol);
+
+    memset(long_data, 'x', sizeof(long_data));
+
+    for (i = 0; i < data_size; i++) {
+
+        if (testContinue(p_ctx, i)) continue;
+
+        symbol = ZBarcode_Create();
+        assert_nonnull(symbol, "Symbol not created\n");
+        symbol->symbology = BARCODE_CODEONE;
+        symbol->debug = debug;
+
+        segs[0].source = long_data;
+        segs[0].length = (int) sizeof(long_data);
+        segs[0].eci = 0;
+        segs[1].source = hello;
+        segs[1].length = 5;
+        segs[1].eci = 3;
+        segs[2].source = hello;
+        segs[2].length = 5;
+        segs[2].eci = 4;
+
+        ret = ZBarcode_Encode_Segs(symbol, segs, seg_counts[i]);
+        assert_equal(ret, ZINT_ERROR_TOO_LONG, "i:%d ZBarcode_Encode_Segs ret %d != %d (%s)\n",
+                    i, ret, ZINT_ERROR_TOO_LONG, symbol->errtxt);
+        assert_zero(strcmp(symbol->errtxt, "Error 517: Input too long, requires too many codewords (maximum 1480)"),
+                    "i:%d errtxt %s\n", i, symbol->errtxt);
+
+        ZBarcode_Delete(symbol);
+    }
+
+    testFinish();
+}
+
 int main(int argc, char *argv[]) {
 
     testFunction funcs[] = { /* name, func */
@@ -3677,6 +3724,7 @@ int main(int argc, char *argv[]) {
         { "test_encode_segs", test_encode_segs },
         { "test_rt", test_rt },
         { "test_rt_segs", test_rt_segs },
+        { "test_segs_too_long", test_segs_too_long },
         { "test_fuzz", test_fuzz },
     };
 

@@ -988,6 +988,9 @@ static void c1_encode_segs(struct zint_symbol *symbol, struct zint_seg segs[], c
 
     for (i = 0; i < seg_count; i++) {
         tp = c1_encode(symbol, segs[i].source, segs[i].length, segs[i].eci, seg_count, gs1, target, &tp, p_last_mode);
+        if (tp == 0) {
+            break; /* Data too large - don't continue with next segment, which would restart from zero */
+        }
         if (content_segs && segs[i].eci) {
             z_ct_set_seg_eci(symbol, i, segs[i].eci);
         }
