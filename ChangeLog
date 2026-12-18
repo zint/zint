@@ -1,4 +1,4 @@
-Version 2.16.0.9 (dev) not released yet (2026-12-09)
+Version 2.16.0.9 (dev) not released yet (2026-12-18)
 ====================================================
 
 **Incompatible changes**
@@ -89,6 +89,8 @@ Bugs
 - ZBarcode_Encode_Segs: allow for multiple (stacked) rows when setting absolute
   minimum height
 - CLI: stop looping over data args when have error
+- CLI: fix buffer overflow in batch mode when given overlong line (props
+  htjulia)
 - composite: preserve `gs1_verify()` warning (if any)
 - GRIDMATRIX: fix byte latch 6 -> 7, & allowing more than one non-digit in
   numeral (both caused misencodation)

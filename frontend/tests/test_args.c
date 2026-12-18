@@ -812,6 +812,60 @@ static void test_batch_input(const testCtx *const p_ctx) {
     testFinish();
 }
 
+/* An overlong line used to leave the buffer position unreset, so that each following line wrote past the end of the
+   (stack) buffer */
+static void test_batch_overlong(const testCtx *const p_ctx) {
+    int debug = p_ctx->debug;
+
+    struct item {
+        const char *after;
+
+        const char *expected;
+    };
+    /* s/\/\*[ 0-9]*\*\//\=printf("\/\*%3d*\/", line(".") - line("'<")): */
+    struct item data[] = {
+        /*  0*/ { "123\n456\n", "On line 1: Error 103: Input data too long\nD3 96 72 F7 65 C9 61 8E B\nD3 97 62 F7 67 49 19 8E B" },
+        /*  1*/ { "1\n2\n3\n4\n5\n6\n7\n8\n9\n123\n", "On line 1: Error 103: Input data too long\nD2 13 9B 39 63 AC\nD2 19 CB 2E 63 AC\nD2 19 73 27 63 AC\nD2 19 3B 72 63 AC\nD2 1B 93 3A 63 AC\nD2 19 D3 B7 63 AC\nD2 1D BB A6 63 AC\nD2 1D 33 96 63 AC\nD2 1C B3 93 63 AC\nD3 96 72 F7 65 C9 61 8E B" },
+    };
+    int data_size = ARRAY_SIZE(data);
+    int i;
+
+    char cmd[4096];
+    char buf[4096];
+    static char input[ZINT_MAX_DATA_LEN + 100 + 128];
+
+    const char *input_filename = "test_batch_overlong.txt";
+    int have_input;
+
+    testStart("test_batch_overlong");
+
+    for (i = 0; i < data_size; i++) {
+
+        if (testContinue(p_ctx, i)) continue;
+
+        memset(input, 'A', ZINT_MAX_DATA_LEN + 100);
+        input[ZINT_MAX_DATA_LEN + 100] = '\n';
+        strcpy(input + ZINT_MAX_DATA_LEN + 100 + 1, data[i].after);
+
+        strcpy(cmd, "zint --dump --batch -b CODE128");
+        if (debug & ZINT_DEBUG_PRINT) {
+            strcat(cmd, " --verbose");
+        }
+        have_input = arg_input(cmd, input_filename, input);
+        assert_nonzero(have_input, "i:%d arg_input(%s) failed\n", i, input_filename);
+
+        strcat(cmd, " 2>&1");
+
+        assert_nonnull(exec(cmd, buf, sizeof(buf) - 1, debug, i, NULL), "i:%d exec(%s) NULL\n", i, cmd);
+        assert_zero(strcmp(buf, data[i].expected), "i:%d buf (%s) != expected (%s)\n", i, buf, data[i].expected);
+
+        assert_zero(testUtilRemove(input_filename), "i:%d testUtilRemove(%s) != 0 (%d: %s)\n",
+                    i, input_filename, errno, strerror(errno));
+    }
+
+    testFinish();
+}
+
 static void test_batch_large(const testCtx *const p_ctx) {
     int debug = p_ctx->debug;
 
@@ -1610,6 +1664,7 @@ int main(int argc, char *argv[]) {
         { "test_input", test_input },
         { "test_stdin_input", test_stdin_input },
         { "test_batch_input", test_batch_input },
+        { "test_batch_overlong", test_batch_overlong },
         { "test_batch_large", test_batch_large },
         { "test_checks", test_checks },
         { "test_barcode_symbology", test_barcode_symbology },

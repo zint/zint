@@ -1243,6 +1243,10 @@ static int batch_process(struct zint_symbol *const symbol, const char *const fil
                 }
                 character = (unsigned char) intChar;
             } while (!feof(file) && character != '\n');
+            /* Discard the overlong line and start afresh, as for a normal line end */
+            memset(buffer, 0, ARRAY_SIZE(buffer));
+            buf_posn = 0;
+            line_count++;
         }
     } while (!feof(file) && line_count < 2000000000);
 
