@@ -108,6 +108,8 @@ Bugs
 - GUI: use 4dp for scale spin box & epsilon to compare to stored value to avoid
   rounding error causing it to ratchet away from user's input on each compute
   (ticket #366, props York Micha)
+- GUI: set desktop file name for the application (ticket #370, props Balló
+  György)
 - GS1: gs1_cset64: fix padding mod 3 -> 4 (GS1 Barcode Syntax Dictionary issue
   #29, props Thibaut MÉLEN)
 

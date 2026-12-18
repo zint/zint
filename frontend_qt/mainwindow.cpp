@@ -251,6 +251,7 @@ MainWindow::MainWindow(QWidget *parent, Qt::WindowFlags fl)
     QCoreApplication::setOrganizationName(QSL("zint"));
     QCoreApplication::setOrganizationDomain(QSL("zint.org.uk"));
     QCoreApplication::setApplicationName(QSL("Barcode Studio"));
+    QGuiApplication::setDesktopFileName(QSL("zint-qt"));
 
     QSettings settings;
 #if QT_VERSION < 0x60000
