@@ -148,7 +148,7 @@ typedef unsigned __int64 uint64_t;
 #define z_isxdigit(ch)  (z_isdigit(ch) || (((ch) | 0x20) >= 'a' && ((ch) | 0x20) <= 'f'))
 #define z_isupper(ch)   ((ch) >= 'A' && (ch) <= 'Z')
 #define z_islower(ch)   ((ch) >= 'a' && (ch) <= 'z')
-#define z_isalpha(ch)   z_islower(ch | 0x20)
+#define z_isalpha(ch)   z_islower((ch) | 0x20)
 #define z_isascii(ch)   (!((ch) & ~0x7F))
 #define z_iscntrl(ch)   (!((ch) & ~0x1F) || (ch) == 127)
 
