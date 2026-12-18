@@ -1225,7 +1225,6 @@ static int dc_height_width(struct zint_symbol *symbol, const int min_area, int *
 
     if (height > 200 || width > 200) {
         if (width > 200) {
-            assert(height <= 200);
             z_errtxtf(0, symbol, 528, "Resulting symbol width '%d' is too large (maximum 200)", width);
         } else {
             z_errtxtf(0, symbol, 735, "Resulting symbol height '%d' is too large (maximum 200)", height);
@@ -1270,7 +1269,7 @@ INTERNAL int zint_dotcode(struct zint_symbol *symbol, struct zint_seg segs[], co
         }
     }
 
-    if (symbol->option_2 > 0) {
+    if (symbol->option_2 != 0) {
         if (symbol->option_2 < 5 || symbol->option_2 > 200) {
             return ZEXT z_errtxtf(ZINT_ERROR_INVALID_OPTION, symbol, 527,
                                     "Number of columns '%d' is out of range (5 to 200)", symbol->option_2);

@@ -198,6 +198,8 @@ static void test_options(const testCtx *const p_ctx) {
         /* 21*/ { -1, -1, READER_INIT, -1, -1, { 0, 0, "" }, "12", 0, 9, 14, "", 14, 2 << 8, 1, "" },
         /* 22*/ { -1, -1, READER_INIT, -1, -1, { 0, 0, "" }, "1", 0, 10, 13, "", 13, 8 << 8, 0, "BWIPP: uses mask 1' (4) instead of 3' (8), both score the same, see below" },
         /* 23*/ { -1, -1, READER_INIT, -1, 5 << 8, { 0, 0, "" }, "1", 0, 10, 13, "", 13, 5 << 8, 1, "Same with forced mask" },
+        /* 24*/ { -1, -1, -1, -2, -1, { 0, 0, "" }, "12345", ZINT_ERROR_INVALID_OPTION, -1, -1, "Error 527: Number of columns '-2' is out of range (5 to 200)", -2, 0, 1, "Negative cols (used to give negative `z_alloca()` size)" },
+        /* 25*/ { -1, -1, -1, -1000, -1, { 0, 0, "" }, "12345", ZINT_ERROR_INVALID_OPTION, -1, -1, "Error 527: Number of columns '-1000' is out of range (5 to 200)", -1000, 0, 1, "" },
     };
     const int data_size = ARRAY_SIZE(data);
     int i, length, ret;
