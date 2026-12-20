@@ -3694,6 +3694,7 @@ static void test_text_gap_overflow(const testCtx *const p_ctx) {
         /*  3*/ { BARCODE_CODE128, 22.5f, -2.6f, -1, "gjpqy_|" },
         /*  4*/ { BARCODE_CODE128, 30, -1.05f, -1, "gjpqy_|" },
         /*  5*/ { BARCODE_EANX, 12.5f, -2.12f, 0, "123456789012" },
+        /*  6*/ { BARCODE_EAN8, 15, -2.1f, 0, "1234567" },
     };
     const int data_size = ARRAY_SIZE(data);
     int i, length, ret;

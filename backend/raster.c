@@ -471,14 +471,14 @@ static void draw_letter(unsigned char *pixelbuf, const unsigned char letter, int
         unsigned char *pixelPtr = linePtr; /* Avoid warning */
         for (y_si = 0; y_si < half_si; y_si++) {
             int extra_dot = 0;
-            unsigned char *const maxPtr = linePtr + image_width - xposn;
+            unsigned char *const lineEndPtr = linePtr + image_width - xposn;
             if (linePtr >= endPtr) { /* `max_y` above is in font rows, not pixel rows, so check here also */
                 return;
             }
             pixelPtr = linePtr;
-            for (x = x_start; x < max_x && pixelPtr < maxPtr; x++) {
+            for (x = x_start; x < max_x && pixelPtr < lineEndPtr; x++) {
                 unsigned set = font_table[font_y + y] & (glyph_mask >> x);
-                for (x_si = 0; x_si < half_si && pixelPtr < maxPtr; x_si++) {
+                for (x_si = 0; x_si < half_si && pixelPtr < lineEndPtr; x_si++) {
                     if (set) {
                         *pixelPtr = DEFAULT_INK;
                         extra_dot = bold;
@@ -488,14 +488,14 @@ static void draw_letter(unsigned char *pixelbuf, const unsigned char letter, int
                     }
                     pixelPtr++;
                 }
-                if (pixelPtr < maxPtr && odd_si && (x & 1)) {
+                if (odd_si && (x & 1) && pixelPtr < lineEndPtr) {
                     if (set) {
                         *pixelPtr = DEFAULT_INK;
                     }
                     pixelPtr++;
                 }
             }
-            if (pixelPtr < maxPtr && extra_dot) {
+            if (extra_dot && pixelPtr < lineEndPtr) {
                 *pixelPtr++ = DEFAULT_INK;
             }
             linePtr += image_width;
@@ -1289,7 +1289,8 @@ static int plot_raster_default(struct zint_symbol *symbol, const int rotate_angl
             /* Note font sizes halved as in pixels */
             const int upcea_height_adj = ((UPCEAN_FONT_HEIGHT - UPCEAN_SMALL_FONT_HEIGHT) * si + 1) / 2;
 
-            int text_yposn = yoffset_si + symbol_height_si + (int) (symbol->text_gap * si);
+            /* Floor `text_gap` as can be negative */
+            int text_yposn = yoffset_si + symbol_height_si + (int) floorf(symbol->text_gap * si);
             if (symbol->border_width > 0 && (symbol->output_options & (BARCODE_BOX | BARCODE_BIND))
                     && !(symbol->output_options & BARCODE_BIND_TOP)) { /* Trumps BARCODE_BOX & BARCODE_BIND */
                 text_yposn += symbol->border_width * si;
@@ -1415,7 +1416,8 @@ static int plot_raster_default(struct zint_symbol *symbol, const int rotate_angl
             /* Suppress clang-analyzer-core.CallAndMessage warning */
             unsigned char local_text[sizeof(symbol->text)] = {0};
             int text_xposn = (int) ((main_width / 2.0f) * si) + xoffset_si;
-            int text_yposn = yoffset_si + symbol_height_si + (int) (symbol->text_gap * si);
+            /* Floor `text_gap` as can be negative */
+            int text_yposn = yoffset_si + symbol_height_si + (int) floorf(symbol->text_gap * si);
             if (symbol->border_width > 0 && (symbol->output_options & (BARCODE_BOX | BARCODE_BIND))
                     && !(symbol->output_options & BARCODE_BIND_TOP)) { /* Trumps BARCODE_BOX & BARCODE_BIND */
                 text_yposn += symbol->border_width * si;
