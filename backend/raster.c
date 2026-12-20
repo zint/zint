@@ -401,7 +401,7 @@ static void draw_letter(unsigned char *pixelbuf, const unsigned char letter, int
     int font_y;
     int half_si;
     int odd_si;
-    unsigned char *linePtr;
+    unsigned char *linePtr, *endPtr;
     int x_start = 0;
 
     if (letter < 33) {
@@ -463,6 +463,7 @@ static void draw_letter(unsigned char *pixelbuf, const unsigned char letter, int
     if (yposn + max_y > image_height) {
         max_y = image_height - yposn;
     }
+    endPtr = pixelbuf + (size_t) image_height * image_width;
 
     linePtr = pixelbuf + ((size_t) yposn * image_width) + xposn;
     for (y = 0; y < max_y; y++) {
@@ -471,6 +472,9 @@ static void draw_letter(unsigned char *pixelbuf, const unsigned char letter, int
         for (y_si = 0; y_si < half_si; y_si++) {
             int extra_dot = 0;
             unsigned char *const maxPtr = linePtr + image_width - xposn;
+            if (linePtr >= endPtr) { /* `max_y` above is in font rows, not pixel rows, so check here also */
+                return;
+            }
             pixelPtr = linePtr;
             for (x = x_start; x < max_x && pixelPtr < maxPtr; x++) {
                 unsigned set = font_table[font_y + y] & (glyph_mask >> x);
@@ -497,6 +501,9 @@ static void draw_letter(unsigned char *pixelbuf, const unsigned char letter, int
             linePtr += image_width;
         }
         if (odd_si && (y & 1)) {
+            if (linePtr >= endPtr) {
+                return;
+            }
             memcpy(linePtr, linePtr - image_width, pixelPtr - (linePtr - image_width));
             linePtr += image_width;
         }

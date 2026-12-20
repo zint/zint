@@ -87,6 +87,8 @@ Bugs
 - raster/vector: EAN/UPC: fix calculation of image/vector height to allow for
   heights smaller than `textoffset` when have add-on (buffer overflow for
   raster, outside vector height for vector)
+- raster: fix drawing text outside bitmap buffer when have negative floating
+  point text_gap (props htjulia)
 - ZBarcode_Encode_Segs: allow for multiple (stacked) rows when setting absolute
   minimum height
 - CLI: stop looping over data args when have error
