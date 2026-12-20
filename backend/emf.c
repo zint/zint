@@ -1,7 +1,7 @@
 /*  emf.c - Support for Microsoft Enhanced Metafile Format */
 /*
     libzint - the open source barcode library
-    Copyright (C) 2016-2025 Robin Stuart <rstuart114@gmail.com>
+    Copyright (C) 2016-2026 Robin Stuart <rstuart114@gmail.com>
 
     Redistribution and use in source and binary forms, with or without
     modification, are permitted provided that the following conditions
@@ -253,10 +253,16 @@ INTERNAL int zint_emf_plot(struct zint_symbol *symbol, int rotate_angle) {
     hexagon_count = emf_count_hexagons(symbol);
     string_count = emf_count_strings(symbol, &fsize, &fsize2, &halign_left, &halign_right);
 
-    /* Avoid sanitize runtime error by making always non-zero */
-    rectangle = (emr_rectangle_t *) z_alloca(sizeof(emr_rectangle_t) * (rectangle_count ? rectangle_count : 1));
-    circle = (emr_ellipse_t *) z_alloca(sizeof(emr_ellipse_t) * (circle_count ? circle_count : 1));
-    hexagon = (emr_polygon_t *) z_alloca(sizeof(emr_polygon_t) * (hexagon_count ? hexagon_count : 1));
+    /* On heap rather than stack as counts proportional to symbol size; avoid zero size by making always non-zero */
+    rectangle = (emr_rectangle_t *) malloc(sizeof(emr_rectangle_t) * (rectangle_count ? rectangle_count : 1));
+    circle = (emr_ellipse_t *) malloc(sizeof(emr_ellipse_t) * (circle_count ? circle_count : 1));
+    hexagon = (emr_polygon_t *) malloc(sizeof(emr_polygon_t) * (hexagon_count ? hexagon_count : 1));
+    if (!rectangle || !circle || !hexagon) {
+        free(rectangle);
+        free(circle);
+        free(hexagon);
+        return z_errtxt(ZINT_ERROR_MEMORY, symbol, 990, "Insufficient memory for EMF record buffers");
+    }
 
     /* Calculate how many coloured rectangles */
     if (symbol->symbology == BARCODE_ULTRA) {
@@ -640,6 +646,9 @@ INTERNAL int zint_emf_plot(struct zint_symbol *symbol, int rotate_angle) {
                 for (i = 0; i < this_text; i++) {
                     free(this_string[i]);
                 }
+                free(rectangle);
+                free(circle);
+                free(hexagon);
                 return z_errtxt(ZINT_ERROR_MEMORY, symbol, 641, "Insufficient memory for EMF string buffer");
             }
             memset(this_string[this_text], 0, text_bumped_lens[this_text]);
@@ -702,6 +711,12 @@ INTERNAL int zint_emf_plot(struct zint_symbol *symbol, int rotate_angle) {
 
     /* Send EMF data to file */
     if (!zint_fm_open(fmp, symbol, "wb")) {
+        for (i = 0; i < this_text; i++) {
+            free(this_string[i]);
+        }
+        free(rectangle);
+        free(circle);
+        free(hexagon);
         return ZEXT z_errtxtf(ZINT_ERROR_FILE_ACCESS, symbol, 640, "Could not open EMF output file (%1$d: %2$s)",
                                 fmp->err, strerror(fmp->err));
     }
@@ -817,6 +832,10 @@ INTERNAL int zint_emf_plot(struct zint_symbol *symbol, int rotate_angle) {
         zint_fm_write(this_string[i], text_bumped_lens[i], 1, fmp);
         free(this_string[i]);
     }
+
+    free(rectangle);
+    free(circle);
+    free(hexagon);
 
     zint_fm_write(&emr_eof, sizeof(emr_eof_t), 1, fmp);
 

@@ -406,9 +406,12 @@ INTERNAL int zint_tif_pixel_plot(struct zint_symbol *symbol, const unsigned char
                         * samples_per_pixel;
     assert(bytes_per_strip >= 0); /* Suppress clang-tidy-21 clang-analyzer-security.ArrayBound */
 
-    strip_offset = (uint32_t *) z_alloca(sizeof(uint32_t) * strip_count);
-    strip_bytes = (uint32_t *) z_alloca(sizeof(uint32_t) * strip_count);
-    strip_buf = (unsigned char *) z_alloca(bytes_per_strip + 1);
+    /* On heap rather than stack as sizes proportional to image height/width (single block, freed by `strip_offset`) */
+    if (!(strip_offset = (uint32_t *) malloc(sizeof(uint32_t) * 2 * (size_t) strip_count + bytes_per_strip + 1))) {
+        return z_errtxt(ZINT_ERROR_MEMORY, symbol, 989, "Insufficient memory for TIF strip buffers");
+    }
+    strip_bytes = strip_offset + strip_count;
+    strip_buf = (unsigned char *) (strip_bytes + strip_count);
 
     free_memory = sizeof(tiff_header_t);
 
@@ -432,11 +435,13 @@ INTERNAL int zint_tif_pixel_plot(struct zint_symbol *symbol, const unsigned char
     }
 
     if (free_memory > 0xffff0000) {
+        free(strip_offset);
         return z_errtxt(ZINT_ERROR_MEMORY, symbol, 670, "TIF output file size too big");
     }
 
     /* Open output file in binary mode */
     if (!zint_fm_open(fmp, symbol, "wb")) {
+        free(strip_offset);
         return ZEXT z_errtxtf(ZINT_ERROR_FILE_ACCESS, symbol, 672, "Could not open TIF output file (%1$d: %2$s)",
                                 fmp->err, strerror(fmp->err));
     }
@@ -498,6 +503,7 @@ INTERNAL int zint_tif_pixel_plot(struct zint_symbol *symbol, const unsigned char
                 #ifndef NDEBUG
                 long before_file_pos, after_file_pos;
                 if ((before_file_pos = zint_fm_tell(fmp)) == -1L) {
+                    free(strip_offset);
                     (void) zint_fm_close(fmp, symbol);
                     return z_errtxt(ZINT_ERROR_FILE_WRITE, symbol, 671, "Failed to get file position in TIF output");
                 }
@@ -507,6 +513,7 @@ INTERNAL int zint_tif_pixel_plot(struct zint_symbol *symbol, const unsigned char
 
                 #ifndef NDEBUG
                 if ((after_file_pos = zint_fm_tell(fmp)) == -1L) {
+                    free(strip_offset);
                     (void) zint_fm_close(fmp, symbol);
                     return z_errtxt(ZINT_ERROR_FILE_WRITE, symbol, 673, "Failed to get file position in TIF output");
                 }
@@ -540,6 +547,7 @@ INTERNAL int zint_tif_pixel_plot(struct zint_symbol *symbol, const unsigned char
     if (compression == TIF_LZW) {
         long file_pos;
         if ((file_pos = zint_fm_tell(fmp)) == -1L) {
+            free(strip_offset);
             (void) zint_fm_close(fmp, symbol);
             return z_errtxt(ZINT_ERROR_FILE_WRITE, symbol, 675, "Failed to get file position in TIF output");
         }
@@ -548,6 +556,7 @@ INTERNAL int zint_tif_pixel_plot(struct zint_symbol *symbol, const unsigned char
         temp32 = (uint32_t) free_memory;
         /* Shouldn't happen as `free_memory` checked above to be <= 0xffff0000 & should only decrease */
         if (free_memory != temp32 || (long) free_memory != file_pos) {
+            free(strip_offset);
             (void) zint_fm_close(fmp, symbol);
             return z_errtxt(ZINT_ERROR_MEMORY, symbol, 982, "TIF output file size too big");
         }
@@ -726,6 +735,7 @@ INTERNAL int zint_tif_pixel_plot(struct zint_symbol *symbol, const unsigned char
         }
         total_bytes_put += 6 * color_map_size;
     }
+    free(strip_offset);
 
     if (zint_fm_error(fmp)) {
         ZEXT z_errtxtf(0, symbol, 679, "Incomplete write of TIF output (%1$d: %2$s)", fmp->err, strerror(fmp->err));

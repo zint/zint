@@ -1,4 +1,4 @@
-Version 2.16.0.9 (dev) not released yet (2026-12-18)
+Version 2.16.0.9 (dev) not released yet (2026-12-20)
 ====================================================
 
 **Incompatible changes**
@@ -115,6 +115,8 @@ Bugs
 - GS1: gs1_cset64: fix padding mod 3 -> 4 (GS1 Barcode Syntax Dictionary issue
   #29, props Thibaut MÉLEN)
 - CODEONE: stop at first segment that overflows capacity (props htjulia)
+- EMF/EPS/PCX/PNG/TIF: allocate image-sized buffers on the heap to avoid stack
+  overflow (props htjulia)
 
 
 Version 2.16.0 (2025-12-19)

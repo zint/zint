@@ -347,9 +347,14 @@ INTERNAL int zint_ps_plot(struct zint_symbol *symbol) {
     if (symbol->symbology == BARCODE_ULTRA) {
         /* Group rectangles by colour */
         const int rect_cnt = ps_count_rectangles(symbol);
+        /* On heap rather than stack as count proportional to symbol size */
         struct zint_vector_rect **ultra_rects
-            = (struct zint_vector_rect **) z_alloca(sizeof(struct zint_vector_rect *) * (rect_cnt ? rect_cnt : 1));
+            = (struct zint_vector_rect **) malloc(sizeof(struct zint_vector_rect *) * (rect_cnt ? rect_cnt : 1));
         int u_i = 0;
+        if (!ultra_rects) {
+            (void) zint_fm_close(fmp, symbol);
+            return z_errtxt(ZINT_ERROR_MEMORY, symbol, 991, "Insufficient memory for EPS rectangle buffer");
+        }
         for (i = 0; i <= 8; i++) {
             for (rect = symbol->vector->rectangles; rect; rect = rect->next) {
                 if ((i == 0 && rect->colour == -1) || rect->colour == i) {
@@ -388,6 +393,7 @@ INTERNAL int zint_ps_plot(struct zint_symbol *symbol) {
                 type_latch = 0;
             }
         }
+        free(ultra_rects);
     } else {
         type_latch = 0;
         for (rect = symbol->vector->rectangles; rect; rect = rect->next) {

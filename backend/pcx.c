@@ -49,8 +49,12 @@ INTERNAL int zint_pcx_pixel_plot(struct zint_symbol *symbol, const unsigned char
     unsigned char previous;
     const unsigned char *pb;
     const int bytes_per_line = symbol->bitmap_width + (symbol->bitmap_width & 1); /* Must be even */
-    unsigned char *rle_row = (unsigned char *) z_alloca(bytes_per_line);
+    unsigned char *rle_row;
 
+    /* Row buffer on heap rather than stack as size proportional to image width */
+    if (!(rle_row = (unsigned char *) malloc(bytes_per_line))) {
+        return z_errtxt(ZINT_ERROR_MEMORY, symbol, 988, "Insufficient memory for PCX row buffer");
+    }
     rle_row[bytes_per_line - 1] = 0; /* Will remain zero if bitmap_width odd */
 
     (void) zint_out_colour_get_rgb(symbol->fgcolour, &fgred, &fggrn, &fgblu, &fgalpha);
@@ -86,6 +90,7 @@ INTERNAL int zint_pcx_pixel_plot(struct zint_symbol *symbol, const unsigned char
 
     /* Open output file in binary mode */
     if (!zint_fm_open(fmp, symbol, "wb")) {
+        free(rle_row);
         return ZEXT z_errtxtf(ZINT_ERROR_FILE_ACCESS, symbol, 621, "Could not open PCX output file (%1$d: %2$s)",
                                 fmp->err, strerror(fmp->err));
     }
@@ -150,6 +155,7 @@ INTERNAL int zint_pcx_pixel_plot(struct zint_symbol *symbol, const unsigned char
             zint_fm_putc(previous, fmp);
         }
     }
+    free(rle_row);
 
     if (zint_fm_error(fmp)) {
         ZEXT z_errtxtf(0, symbol, 622, "Incomplete write of PCX output (%1$d: %2$s)", fmp->err, strerror(fmp->err));

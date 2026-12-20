@@ -115,7 +115,7 @@ INTERNAL int zint_png_pixel_plot(struct zint_symbol *symbol, const unsigned char
     int bit_depth;
     int compression_strategy;
     const unsigned char *pb;
-    unsigned char *outdata = (unsigned char *) z_alloca(symbol->bitmap_width);
+    unsigned char *outdata; /* Note set before `setjmp()` and not changed after, so ok to use after `longjmp()` */
 
     zpng_error.symbol = symbol;
 
@@ -224,8 +224,16 @@ INTERNAL int zint_png_pixel_plot(struct zint_symbol *symbol, const unsigned char
         return z_errtxt(ZINT_ERROR_MEMORY, symbol, 634, "Insufficient memory for PNG info structure buffer");
     }
 
+    /* Row buffer on heap rather than stack as size proportional to image width */
+    if (!(outdata = (unsigned char *) malloc(symbol->bitmap_width))) {
+        png_destroy_write_struct(&png_ptr, &info_ptr);
+        (void) zint_fm_close(fmp, symbol);
+        return z_errtxt(ZINT_ERROR_MEMORY, symbol, 987, "Insufficient memory for PNG row buffer");
+    }
+
     /* catch jumping here */
     if (setjmp(zpng_error.jmpbuf)) {
+        free(outdata);
         png_destroy_write_struct(&png_ptr, &info_ptr);
         (void) zint_fm_close(fmp, symbol);
         return ZINT_ERROR_MEMORY;
@@ -310,6 +318,7 @@ INTERNAL int zint_png_pixel_plot(struct zint_symbol *symbol, const unsigned char
 
     /* make sure we have disengaged */
     png_destroy_write_struct(&png_ptr, &info_ptr);
+    free(outdata);
 
     if (zint_fm_error(fmp)) {
         (void) ZEXT z_errtxtf(0, symbol, 638, "Incomplete write of PNG output (%1$d: %2$s)",
