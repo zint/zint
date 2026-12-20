@@ -1313,6 +1313,48 @@ static void test_rt_segs(const testCtx *const p_ctx) {
     testFinish();
 }
 
+/* Many segments with ECIs used to overflow codewords buffer (sized without per-segment ECI overhead) */
+static void test_many_eci_segs(const testCtx *const p_ctx) {
+    int debug = p_ctx->debug;
+
+    static const int seg_counts[] = { 55, 60, 100, 256 };
+    static const int ecis[] = { 26, 898, 9999, 811799 };
+    const int data_size = ARRAY_SIZE(seg_counts) * ARRAY_SIZE(ecis);
+    static struct zint_seg segs[256];
+    static unsigned char seg_data[256];
+    int i, j, ret;
+    struct zint_symbol *symbol = NULL;
+
+    testStartSymbol(p_ctx->func_name, &symbol);
+
+    for (i = 0; i < data_size; i++) {
+        const int seg_count = seg_counts[i / ARRAY_SIZE(ecis)];
+        const int eci = ecis[i % ARRAY_SIZE(ecis)];
+
+        if (testContinue(p_ctx, i)) continue;
+
+        symbol = ZBarcode_Create();
+        assert_nonnull(symbol, "Symbol not created\n");
+        symbol->symbology = BARCODE_ULTRA;
+        symbol->debug = debug;
+
+        for (j = 0; j < seg_count; j++) {
+            seg_data[j] = 'A';
+            segs[j].source = seg_data + j;
+            segs[j].length = 1;
+            segs[j].eci = (j & 1) ? eci : eci - 1; /* Alternate so segments differ */
+        }
+        /* Fits or is too long depending on ECI size - only failure mode of interest is overflow */
+        ret = ZBarcode_Encode_Segs(symbol, segs, seg_count);
+        assert_nonzero(ret == 0 || ret == ZINT_ERROR_TOO_LONG, "i:%d ZBarcode_Encode_Segs ret %d != 0 or %d (%s)\n",
+                    i, ret, ZINT_ERROR_TOO_LONG, symbol->errtxt);
+
+        ZBarcode_Delete(symbol);
+    }
+
+    testFinish();
+}
+
 int main(int argc, char *argv[]) {
 
     testFunction funcs[] = { /* name, func */
@@ -1323,6 +1365,7 @@ int main(int argc, char *argv[]) {
         { "test_encode_segs", test_encode_segs },
         { "test_rt", test_rt },
         { "test_rt_segs", test_rt_segs },
+        { "test_many_eci_segs", test_many_eci_segs },
     };
 
     testRun(argc, argv, funcs, ARRAY_SIZE(funcs));

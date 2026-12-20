@@ -955,7 +955,8 @@ INTERNAL int zint_ultra(struct zint_symbol *symbol, struct zint_seg segs[], cons
         scr[0] = link2 * 70 + (symbol->structapp.count - 1) * 8 + symbol->structapp.index - 1;
     }
 
-    cw_alloc = z_segs_length(segs, seg_count) * 2;
+    /* Allow for per-segment overhead of up to 1 unlatch + 4 ECI codewords (plus 1 spare) */
+    cw_alloc = z_segs_length(segs, seg_count) * 2 + seg_count * 6;
     if (cw_alloc < 283) {
         cw_alloc = 283;
     }

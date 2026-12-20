@@ -119,6 +119,8 @@ Bugs
 - CODEONE: stop at first segment that overflows capacity (props htjulia)
 - EMF/EPS/PCX/PNG/TIF: allocate image-sized buffers on the heap to avoid stack
   overflow (props htjulia)
+- ULTRA: allow for per-segment ECI overhead on sizing codewords buffer else may
+  overflow (props hjulia)
 
 
 Version 2.16.0 (2025-12-19)
