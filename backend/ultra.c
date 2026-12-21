@@ -36,6 +36,9 @@
 #include <stdio.h>
 #include "common.h"
 
+#define ULT_CODEWORD_MAX        282 /* -3 for EC0 */
+#define ULT_CODEWORD_MAX_S      "282" /* String version of above */
+
 #define ULT_EIGHTBIT_MODE       10
 #define ULT_ASCII_MODE          20
 #define ULT_C43_MODE            30
@@ -43,13 +46,6 @@
 #define ULT_PREDICT_WINDOW      12
 
 #define ULT_GFMUL(i, j) ((((i) == 0)||((j) == 0)) ? 0 : gfPwr[(gfLog[i] + gfLog[j])])
-
-static const char *const ult_fragment[27] = {
-    "http://", "https://", "http://www.", "https://www.",
-    "ftp://", "www.", ".com", ".edu", ".gov", ".int", ".mil", ".net", ".org",
-    ".mobi", ".coop", ".biz", ".info", "mailto:", "tel:", ".cgi", ".asp",
-    ".aspx", ".php", ".htm", ".html", ".shtml", "file:"
-};
 
 static const char ult_c43_set1[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,%";
 static const char ult_c43_set2[] = "abcdefghijklmnopqrstuvwxyz:/?#[]@=_~!.,-";
@@ -221,17 +217,35 @@ static void ult_gf283(const short DataSize, const short EccSize, int Message[]) 
 
 /* End of Ted Williams code */
 
+static const char *const ult_frags[27] = {
+    "http://", "https://", "http://www.", "https://www.",  "ftp://",
+       "www.",     ".com",        ".edu",         ".gov",    ".int",
+       ".mil",     ".net",        ".org",        ".mobi",   ".coop",
+       ".biz",    ".info",     "mailto:",         "tel:",    ".cgi",
+       ".asp",    ".aspx",        ".php",         ".htm",   ".html",
+     ".shtml",    "file:",
+};
+
+static const char ult_fraglens[27] = {
+           7,           8,           11,             12,          6,
+           4,           4,            4,              4,          4,
+           4,           4,            4,              5,          5,
+           4,           5,            7,              4,          4,
+           4,           5,            4,              4,          5,
+           6,           5,
+};
+
 static int ult_find_fragment(const unsigned char source[], const int length, const int position) {
     int retval = -1;
-    int j, k, latch, fraglen;
+    int i, j;
 
-    for (j = 0; j < 27; j++) {
-        latch = 0;
-        fraglen = (int) strlen(ult_fragment[j]);
+    for (i = 0; i < 27; i++) {
+        int latch = 0;
+        const int fraglen = ult_fraglens[i];
         if (position + fraglen <= length) {
             latch = 1;
-            for (k = 0; k < fraglen; k++) {
-                if (source[position + k] != ult_fragment[j][k]) {
+            for (j = 0; j < fraglen; j++) {
+                if (source[position + j] != ult_frags[i][j]) {
                     latch = 0;
                     break;
                 }
@@ -239,7 +253,7 @@ static int ult_find_fragment(const unsigned char source[], const int length, con
         }
 
         if (latch) {
-            retval = j;
+            retval = i;
         }
     }
 
@@ -272,7 +286,7 @@ static float ult_look_ahead_eightbit(const unsigned char source[], const int len
 }
 
 /* Encode character in the ASCII mode/submode (including numeric compression) */
-static float ult_look_ahead_ascii(unsigned char source[], const int length, const int in_locn,
+static float ult_look_ahead_ascii(const unsigned char source[], const int length, const int in_locn,
             const int current_mode, const int symbol_mode, const int end_char, int cw[], int *cw_len, int *encoded,
             const int gs1) {
     int codeword_count = 0;
@@ -367,7 +381,7 @@ static int ult_c43_should_latch_other(const unsigned char source[], const int le
 
         fragno = ult_find_fragment(source, length, i);
         if (fragno != -1 && fragno != 26) {
-            fraglen = (int) strlen(ult_fragment[fragno]);
+            fraglen = ult_fraglens[fragno];
             predict_window += fraglen;
             if (predict_window > length) {
                 predict_window = length;
@@ -431,7 +445,7 @@ static float ult_look_ahead_c43(const unsigned char source[], const int length, 
     int base43_value;
     int letters_encoded = 0;
     int pad;
-    int *subcw = (int *) z_alloca(sizeof(int) * (length + 3) * 2);
+    int *subcw = (int *) z_alloca(sizeof(int) * (length + 3) * 2); /* +3 padding */
 
     if (current_mode == ULT_EIGHTBIT_MODE) {
         /* Check for permissible URL C43 macro sequences, otherwise encode directly */
@@ -446,27 +460,27 @@ static float ult_look_ahead_c43(const unsigned char source[], const int length, 
         switch (fragno) {
             case 17: /* mailto: */
                 cw[codeword_count++] = 276;
-                sublocn += (int) strlen(ult_fragment[fragno]);
+                sublocn += ult_fraglens[fragno];
                 break;
             case 18: /* tel: */
                 cw[codeword_count++] = 277;
-                sublocn += (int) strlen(ult_fragment[fragno]);
+                sublocn += ult_fraglens[fragno];
                 break;
             case 26: /* file: */
                 cw[codeword_count++] = 278;
-                sublocn += (int) strlen(ult_fragment[fragno]);
+                sublocn += ult_fraglens[fragno];
                 break;
             case 0: /* http:// */
                 cw[codeword_count++] = 279;
-                sublocn += (int) strlen(ult_fragment[fragno]);
+                sublocn += ult_fraglens[fragno];
                 break;
             case 1: /* https:// */
                 cw[codeword_count++] = 280;
-                sublocn += (int) strlen(ult_fragment[fragno]);
+                sublocn += ult_fraglens[fragno];
                 break;
             case 4: /* ftp:// */
                 cw[codeword_count++] = 281;
-                sublocn += (int) strlen(ult_fragment[fragno]);
+                sublocn += ult_fraglens[fragno];
                 break;
             default:
                 if (subset == 1) {
@@ -525,10 +539,10 @@ static float ult_look_ahead_c43(const unsigned char source[], const int length, 
             if (fragno != -1 && fragno != 26) {
                 if (fragno <= 18) {
                     subcw[subcodeword_count++] = fragno; /* C43 Set 3 codewords 0 to 18 */
-                    sublocn += (int) strlen(ult_fragment[fragno]);
+                    sublocn += ult_fraglens[fragno];
                 } else {
                     subcw[subcodeword_count++] = fragno + 17; /* C43 Set 3 codewords 36 to 42 */
-                    sublocn += (int) strlen(ult_fragment[fragno]);
+                    sublocn += ult_fraglens[fragno];
                 }
             } else {
                 /* C43 Set 3 codewords 19 to 35 */
@@ -574,11 +588,10 @@ static float ult_look_ahead_c43(const unsigned char source[], const int length, 
 }
 
 /* Produces a set of codewords which are "somewhat" optimised - this could be improved on */
-static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned char source[], const int length,
+static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned char *source, int length,
             const int eci, const int gs1, const int symbol_mode, int *p_current_mode, int codewords[],
             int codeword_count) {
     int i;
-    int crop_length;
     int input_locn = 0;
     int current_mode;
     int subset;
@@ -590,9 +603,8 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
     int fragment_length;
     int ascii_encoded, c43_encoded;
     const int debug_print = (symbol->debug & ZINT_DEBUG_PRINT);
-    unsigned char *crop_source = (unsigned char *) z_alloca(length + 1);
-    char *mode = (char *) z_alloca(length + 1);
-    int *cw_fragment = (int *) z_alloca(sizeof(int) * (length * 2 + 1));
+    char *mode = (char *) z_alloca(length);
+    int *cw_fragment = (int *) z_alloca(sizeof(int) * (length + 3) * 2); /* +3 padding */
 
     assert(length > 0); /* Suppress clang-tidy-21 clang-analyzer-security.ArrayBound */
 
@@ -603,24 +615,12 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
             && source[length - 2] == '\x1e' && source[length - 1] == '\x04') {
 
         if (symbol_mode == ULT_EIGHTBIT_MODE) {
-            codewords[codeword_count] = 271; /* 06 Macro */
+            codewords[codeword_count++] = 271; /* 06 Macro */
         } else {
-            codewords[codeword_count] = 273; /* 06 Macro */
+            codewords[codeword_count++] = 273; /* 06 Macro */
         }
-        codeword_count++;
-
-        for (i = 7; i < (length - 2); i++) {
-            crop_source[i - 7] = source[i];
-        }
-        crop_length = length - 9;
-        crop_source[crop_length] = '\0';
-   } else {
-        /* Make a cropped version of input data - removes http:// and https:// if needed */
-        for (i = input_locn; i < length; i++) {
-            crop_source[i - input_locn] = source[i];
-        }
-        crop_length = length - input_locn;
-        crop_source[crop_length] = '\0';
+        source += 7; /* Drop "[)>\R06\G" */
+        length -= 9; /* And "\R\E" at end */
     }
 
     /* Attempt encoding in all three modes to see which offers best compaction and store results */
@@ -629,13 +629,13 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
         input_locn = 0;
         do {
             end_char = input_locn + ULT_PREDICT_WINDOW;
-            eightbit_score = ult_look_ahead_eightbit(crop_source, crop_length, input_locn, current_mode, end_char,
+            eightbit_score = ult_look_ahead_eightbit(source, length, input_locn, current_mode, end_char,
                                 cw_fragment, &fragment_length, gs1);
-            ascii_score = ult_look_ahead_ascii(crop_source, crop_length, input_locn, current_mode, symbol_mode,
-                                end_char, cw_fragment, &fragment_length, &ascii_encoded, gs1);
-            subset = ult_c43_should_latch_other(crop_source, crop_length, input_locn, 1 /*subset*/) ? 2 : 1;
-            c43_score = ult_look_ahead_c43(crop_source, crop_length, input_locn, current_mode, end_char,
-                                subset, cw_fragment, &fragment_length, &c43_encoded, gs1, 0 /*debug_print*/);
+            ascii_score = ult_look_ahead_ascii(source, length, input_locn, current_mode, symbol_mode, end_char,
+                                cw_fragment, &fragment_length, &ascii_encoded, gs1);
+            subset = ult_c43_should_latch_other(source, length, input_locn, 1 /*subset*/) ? 2 : 1;
+            c43_score = ult_look_ahead_c43(source, length, input_locn, current_mode, end_char, subset,
+                                cw_fragment, &fragment_length, &c43_encoded, gs1, 0 /*debug_print*/);
 
             mode[input_locn] = 'a';
             current_mode = ULT_ASCII_MODE;
@@ -653,7 +653,8 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
                 }
                 input_locn += ascii_encoded;
             } else if (mode[input_locn] == 'c') {
-                assert(c43_encoded >= 0); /* Suppress clang-tidy-21 clang-analyzer-security.ArrayBound */
+                /* Suppress clang-tidy-23 clang-analyzer-security.ArrayBound */
+                assert(c43_encoded >= 0 && c43_encoded <= length);
                 for (i = 0; i < c43_encoded; i++) {
                     mode[input_locn + i] = 'c';
                 }
@@ -661,17 +662,16 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
             } else {
                 input_locn++;
             }
-        } while (input_locn < crop_length);
+        } while (input_locn < length);
     } else {
         /* Force eight-bit mode */
-        for (input_locn = 0; input_locn < crop_length; input_locn++) {
+        for (input_locn = 0; input_locn < length; input_locn++) {
             mode[input_locn] = '8';
         }
     }
-    mode[crop_length] = '\0';
 
     if (debug_print) {
-        printf("Mode (%d): %s\n", (int) strlen(mode), mode);
+        printf("Mode (%d): %.*s\n", length, length, mode);
     }
 
     if (symbol_mode == ULT_EIGHTBIT_MODE && *p_current_mode != ULT_EIGHTBIT_MODE) {
@@ -701,19 +701,19 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
     do {
         fragment_length = 0;
         block_length = 0;
-        while (input_locn + block_length < crop_length && mode[input_locn + block_length] == mode[input_locn]) {
+        while (input_locn + block_length < length && mode[input_locn + block_length] == mode[input_locn]) {
             block_length++;
         }
 
         switch (mode[input_locn]) {
             case 'a':
-                ult_look_ahead_ascii(crop_source, crop_length, input_locn, current_mode, symbol_mode,
+                ult_look_ahead_ascii(source, length, input_locn, current_mode, symbol_mode,
                                     input_locn + block_length, cw_fragment, &fragment_length, NULL, gs1);
                 current_mode = ULT_ASCII_MODE;
                 break;
             case 'c':
-                subset = ult_c43_should_latch_other(crop_source, crop_length, input_locn, 1 /*subset*/) ? 2 : 1;
-                ult_look_ahead_c43(crop_source, crop_length, input_locn, current_mode, input_locn + block_length,
+                subset = ult_c43_should_latch_other(source, length, input_locn, 1 /*subset*/) ? 2 : 1;
+                ult_look_ahead_c43(source, length, input_locn, current_mode, input_locn + block_length,
                                     subset, cw_fragment, &fragment_length, NULL, gs1, debug_print);
 
                 /* Substitute temporary latch if possible */
@@ -731,7 +731,7 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
                 }
                 break;
             case '8':
-                ult_look_ahead_eightbit(crop_source, crop_length, input_locn, current_mode, input_locn + block_length,
+                ult_look_ahead_eightbit(source, length, input_locn, current_mode, input_locn + block_length,
                                         cw_fragment, &fragment_length, gs1);
                 current_mode = ULT_EIGHTBIT_MODE;
                 break;
@@ -743,7 +743,7 @@ static int ult_generate_codewords(struct zint_symbol *symbol, const unsigned cha
         codeword_count += fragment_length;
 
         input_locn += block_length;
-    } while (input_locn < crop_length);
+    } while (input_locn < length);
 
     *p_current_mode = current_mode;
 
@@ -869,6 +869,9 @@ static int ult_generate_codewords_segs(struct zint_symbol *symbol, struct zint_s
     if (length > 0) {
         codeword_count = ult_generate_codewords(symbol, source, length, 0 /*eci*/, gs1, symbol_mode, &current_mode,
                                                 codewords, codeword_count);
+        if (codeword_count > ULT_CODEWORD_MAX) {
+            return codeword_count;
+        }
     }
     if (content_segs && segs[0].eci) {
         z_ct_set_seg_eci(symbol, 0, segs[0].eci);
@@ -877,6 +880,9 @@ static int ult_generate_codewords_segs(struct zint_symbol *symbol, struct zint_s
     for (i = 1; i < seg_count; i++) {
         codeword_count = ult_generate_codewords(symbol, segs[i].source, segs[i].length, segs[i].eci, gs1, symbol_mode,
                                                 &current_mode, codewords, codeword_count);
+        if (codeword_count > ULT_CODEWORD_MAX) {
+            return codeword_count;
+        }
         if (content_segs && segs[i].eci) {
             z_ct_set_seg_eci(symbol, i, segs[i].eci);
         }
@@ -894,18 +900,22 @@ INTERNAL int zint_ultra(struct zint_symbol *symbol, struct zint_seg segs[], cons
     int rows, columns;
     int total_cws;
     int pads;
-    int cw_alloc;
     /* Allow for 3 pads in final 57th (60th incl. clock tracks) column of 5-row symbol (57 * 5 == 285) */
-    int codeword[282 + 3];
+    int codeword[ULT_CODEWORD_MAX + 3];
     int i, j, locn;
     int total_height, total_width;
     char tilepat[6];
     int tilex, tiley;
     int dcc;
     int revision_idx = 0;
-    const int debug_print = (symbol->debug & ZINT_DEBUG_PRINT);
-    int *data_codewords;
+    int data_codewords[1000]; /* 282 + 552 + overhead */
     char *pattern;
+    const int segs_len = z_segs_length(segs, seg_count);
+    const int debug_print = (symbol->debug & ZINT_DEBUG_PRINT);
+
+    if (segs_len > 552 + 9) { /* Max digits 552 (Table 21) + 06 Macro Sequence */
+        return z_errtxtf(ZINT_ERROR_TOO_LONG, symbol, 598, "Input length %d too long (maximum 552 digits)", segs_len);
+    }
 
     if (symbol->eci > 811799) {
         return z_errtxtf(ZINT_ERROR_INVALID_OPTION, symbol, 590, "ECI code '%d' out of range (0 to 811799)",
@@ -955,14 +965,6 @@ INTERNAL int zint_ultra(struct zint_symbol *symbol, struct zint_seg segs[], cons
         scr[0] = link2 * 70 + (symbol->structapp.count - 1) * 8 + symbol->structapp.index - 1;
     }
 
-    /* Allow for per-segment overhead of up to 1 unlatch + 4 ECI codewords (plus 1 spare) */
-    cw_alloc = z_segs_length(segs, seg_count) * 2 + seg_count * 6;
-    if (cw_alloc < 283) {
-        cw_alloc = 283;
-    }
-
-    data_codewords = (int *) z_alloca(sizeof(int) * cw_alloc);
-
     data_cw_count = ult_generate_codewords_segs(symbol, segs, seg_count, data_codewords);
 
     if (debug_print) {
@@ -971,6 +973,12 @@ INTERNAL int zint_ultra(struct zint_symbol *symbol, struct zint_seg segs[], cons
             printf(" %d", data_codewords[i]);
         }
         fputc('\n', stdout);
+    }
+
+    if (data_cw_count > ULT_CODEWORD_MAX) {
+        return z_errtxtf(ZINT_ERROR_TOO_LONG, symbol, 599,
+                            "Input too long, requires more than %d codewords (maximum " ULT_CODEWORD_MAX_S ")",
+                            data_cw_count);
     }
 
     data_cw_count += 2 + scr_cw_count; /* 2 == MCC + ACC (data codeword count includes start char) */
@@ -1027,7 +1035,7 @@ INTERNAL int zint_ultra(struct zint_symbol *symbol, struct zint_seg segs[], cons
 
     /* Maximum capacity is 282 codewords */
     total_cws = data_cw_count + qcc + 3; /* 3 == TCC pattern + RSEC pattern + QCC pattern */
-    if (total_cws - 3 > 282) {
+    if (total_cws - 3 > ULT_CODEWORD_MAX) {
         static const int max_data_cws_by_ecc[6] = { 279, 266, 255, 237, 223, 205 };
         return ZEXT z_errtxtf(ZINT_ERROR_TOO_LONG, symbol, 591,
                                 "Input too long for ECC level EC%1$d, requires %2$d codewords (maximum %3$d)",
@@ -1135,20 +1143,22 @@ INTERNAL int zint_ultra(struct zint_symbol *symbol, struct zint_seg segs[], cons
 
     /* Clock tracks */
     for (i = 0; i < total_height; i += 2) {
-        pattern[(total_width * i) + 1] = 'K'; /* Primary vertical clock track */
+        const int r = total_width * i;
+        pattern[r + 1] = 'K'; /* Primary vertical clock track */
         if (total_width > 20) {
-            pattern[(total_width * i) + 19] = 'K'; /* Secondary vertical clock track */
+            pattern[r + 19] = 'K'; /* Secondary vertical clock track */
         }
         if (total_width > 36) {
-            pattern[(total_width * i) + 35] = 'K'; /* Secondary vertical clock track */
+            pattern[r + 35] = 'K'; /* Secondary vertical clock track */
         }
         if (total_width > 52) {
-            pattern[(total_width * i) + 51] = 'K'; /* Secondary vertical clock track */
+            pattern[r + 51] = 'K'; /* Secondary vertical clock track */
         }
     }
     for (i = 6; i < total_height; i += 6) {
+        const int r = total_width * i;
         for (j = 5; j < total_width; j += 2) {
-            pattern[(total_width * i) + j] = 'K'; /* Horizontal clock track */
+            pattern[r + j] = 'K'; /* Horizontal clock track */
         }
     }
 
@@ -1164,11 +1174,7 @@ INTERNAL int zint_ultra(struct zint_symbol *symbol, struct zint_seg segs[], cons
             tiley = 0;
             tilex++;
 
-            if (tilex == 14) {
-                tilex++;
-            } else if (tilex == 30) {
-                tilex++;
-            } else if (tilex == 46) {
+            if (tilex == 14 || tilex == 30 || tilex == 46) {
                 tilex++;
             }
         }
