@@ -589,8 +589,9 @@ static void draw_mp_circle_lines(unsigned char *pixelbuf, const int image_width,
     }
 }
 
-/* Draw disc using Midpoint Circle Algorithm. Using this for MaxiCode rather than `draw_circle()` because it gives a
- * flatter circumference with no single pixel peaks, similar to Figures J3 and J6 in ISO/IEC 16023:2000.
+/* Draw disc using Midpoint Circle Algorithm. Using this for MaxiCode (and for all dotty barcodes at larger scales)
+ * rather than `draw_circle()` because it gives a flatter circumference with no single pixel peaks, similar to
+ * Figures J3 and J6 in ISO/IEC 16023:2000.
  * Following adapted from `plotCircle()` in https://zingl.github.io/bresenham.c */
 static void draw_mp_circle(unsigned char *pixelbuf, const int image_width, const int image_height,
             const int x0, const int y0, int r, const int fill) {
@@ -750,7 +751,7 @@ static void plot_hexagon(unsigned char *scaled_hexagon, const int hex_width, con
 
 /* Draw binding or box */
 static void draw_bind_box(const struct zint_symbol *symbol, unsigned char *pixelbuf,
-            const int xoffset_si, const int yoffset_si, const int symbol_height_si, const int dot_overspill_si,
+            const int xoffset_si, const int yoffset_si, const int symbol_height_si, const int dot_yoverspill_si,
             const int upceanflag, const int textoffset_si, const int image_width, const int image_height,
             const int si) {
     if (symbol->border_width > 0 && (symbol->output_options & (BARCODE_BOX | BARCODE_BIND | BARCODE_BIND_TOP))) {
@@ -759,7 +760,7 @@ static void draw_bind_box(const struct zint_symbol *symbol, unsigned char *pixel
         const int horz_outside = z_is_fixed_ratio(symbol->symbology);
         const int bwidth_si = symbol->border_width * si;
         int ybind_top = yoffset_si - bwidth_si;
-        int ybind_bot = yoffset_si + symbol_height_si + dot_overspill_si;
+        int ybind_bot = yoffset_si + symbol_height_si + dot_yoverspill_si;
         if (horz_outside) {
             ybind_top = 0;
             ybind_bot = image_height - bwidth_si;
@@ -788,7 +789,7 @@ static void draw_bind_box(const struct zint_symbol *symbol, unsigned char *pixel
             /* Vertical side bars */
             const int xbox_right = image_width - bwidth_si;
             int box_top = yoffset_si;
-            int box_height = symbol_height_si + dot_overspill_si;
+            int box_height = symbol_height_si + dot_yoverspill_si;
             if (horz_outside) {
                 box_top = bwidth_si;
                 box_height = image_height - bwidth_si * 2;
@@ -885,7 +886,7 @@ static int plot_raster_maxicode(struct zint_symbol *symbol, const int rotate_ang
     draw_bullseye(pixelbuf, image_width, image_height, hex_width, hex_height, hx_start, hx_end, hex_image_height,
                     xoffset_si, yoffset_si);
 
-    draw_bind_box(symbol, pixelbuf, xoffset_si, yoffset_si, hex_image_height, 0 /*dot_overspill_si*/,
+    draw_bind_box(symbol, pixelbuf, xoffset_si, yoffset_si, hex_image_height, 0 /*dot_yoverspill_si*/,
                     0 /*upceanflag*/, 0 /*textoffset_si*/, image_width, image_height, (int) scaler);
 
     error_number = save_raster_image_to_file(symbol, image_height, image_width, pixelbuf, rotate_angle, file_type);
@@ -916,7 +917,7 @@ static int plot_raster_dotty(struct zint_symbol *symbol, const int rotate_angle,
     float dot_offset_s;
     float dot_radius_s;
     int dot_radius_si;
-    int dot_overspill_si;
+    int dot_xoverspill_si, dot_yoverspill_si;
     int xoffset_si, yoffset_si, roffset_si, boffset_si;
     int symbol_height_si;
 
@@ -931,21 +932,20 @@ static int plot_raster_dotty(struct zint_symbol *symbol, const int rotate_angle,
                                     &boffset, NULL /*qz_right*/, scaler, &xoffset_si, &yoffset_si, &roffset_si,
                                     &boffset_si, NULL /*qz_right_si*/);
 
-    /* TODO: Revisit this overspill stuff, it's hacky */
     if (symbol->dot_size < 1.0f) {
-        dot_overspill_si = 0;
         /* Offset (1 - dot_size) / 2 + dot_radius == (1 - dot_size + dot_size) / 2 == 1 / 2 */
         dot_offset_s = scaler / 2.0f;
+        dot_xoverspill_si = dot_yoverspill_si = 1;
     } else { /* Allow for exceeding 1X */
-        dot_overspill_si = (int) ceilf((symbol->dot_size - 1.0f) * scaler);
+        const float w_s = (symbol->width - 1) * scaler;
+        const float h_s = (symbol->height - 1) * scaler;
         dot_offset_s = dot_radius_s;
-    }
-    if (dot_overspill_si == 0) {
-        dot_overspill_si = 1;
+        dot_xoverspill_si = (int) (w_s + dot_offset_s) + dot_radius_si + 1 - ((int) w_s + (int) scaler);
+        dot_yoverspill_si = (int) (h_s + dot_offset_s) + dot_radius_si + 1 - ((int) h_s + (int) scaler);
     }
 
-    scale_width = (int) (symbol->width * scaler + xoffset_si + roffset_si + dot_overspill_si);
-    scale_height = (int) (symbol_height_si + yoffset_si + boffset_si + dot_overspill_si);
+    scale_width = (int) (symbol->width * scaler + xoffset_si + roffset_si + dot_xoverspill_si);
+    scale_height = (int) (symbol_height_si + yoffset_si + boffset_si + dot_yoverspill_si);
     scale_size = (size_t) scale_width * scale_height;
 
     /* Apply scale options by creating pixel buffer */
@@ -955,18 +955,36 @@ static int plot_raster_dotty(struct zint_symbol *symbol, const int rotate_angle,
     memset(scaled_pixelbuf, DEFAULT_PAPER, scale_size);
 
     /* Plot the body of the symbol to the pixel buffer */
-    for (r = 0; r < symbol->rows; r++) {
-        int row_si = (int) (r * scaler + yoffset_si + dot_offset_s);
-        for (i = 0; i < symbol->width; i++) {
-            if (z_module_is_set(symbol, r, i)) {
-                draw_circle(scaled_pixelbuf, scale_width, scale_height,
-                            (int) (i * scaler + xoffset_si + dot_offset_s),
-                            row_si, dot_radius_si, DEFAULT_INK);
+
+    /* For performance reasons, switch to using `draw_mp_circle()` at certain scales/dot sizes -
+       values below chosen by experiment/inspection so that difference barely noticeable */
+    if ((symbol->scale >= 11.0f && symbol->dot_size > 1.0f) || symbol->scale >= 15.0f) {
+        /* Faster, more diamond-shaped */
+        for (r = 0; r < symbol->rows; r++) {
+            int row_si = (int) (r * scaler + yoffset_si + dot_offset_s);
+            for (i = 0; i < symbol->width; i++) {
+                if (z_module_is_set(symbol, r, i)) {
+                    draw_mp_circle(scaled_pixelbuf, scale_width, scale_height,
+                                (int) (i * scaler + xoffset_si + dot_offset_s),
+                                row_si, dot_radius_si, DEFAULT_INK);
+                }
+            }
+        }
+    } else {
+        /* Slower, rounder */
+        for (r = 0; r < symbol->rows; r++) {
+            int row_si = (int) (r * scaler + yoffset_si + dot_offset_s);
+            for (i = 0; i < symbol->width; i++) {
+                if (z_module_is_set(symbol, r, i)) {
+                    draw_circle(scaled_pixelbuf, scale_width, scale_height,
+                                (int) (i * scaler + xoffset_si + dot_offset_s),
+                                row_si, dot_radius_si, DEFAULT_INK);
+                }
             }
         }
     }
 
-    draw_bind_box(symbol, scaled_pixelbuf, xoffset_si, yoffset_si, symbol_height_si, dot_overspill_si,
+    draw_bind_box(symbol, scaled_pixelbuf, xoffset_si, yoffset_si, symbol_height_si, dot_yoverspill_si,
                     0 /*upceanflag*/, 0 /*textoffset_si*/, scale_width, scale_height, (int) scaler);
 
     error_number = save_raster_image_to_file(symbol, scale_height, scale_width, scaled_pixelbuf, rotate_angle,
@@ -1455,7 +1473,7 @@ static int plot_raster_default(struct zint_symbol *symbol, const int rotate_angl
         }
     }
 
-    draw_bind_box(symbol, pixelbuf, xoffset_si, yoffset_si, symbol_height_si, 0 /*dot_overspill_si*/, upceanflag,
+    draw_bind_box(symbol, pixelbuf, xoffset_si, yoffset_si, symbol_height_si, 0 /*dot_yoverspill_si*/, upceanflag,
                     textoffset_si, image_width, image_height, si);
 
     if (!half_int_scaling) {

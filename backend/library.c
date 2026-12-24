@@ -1130,8 +1130,8 @@ int ZBarcode_Encode_Segs(struct zint_symbol *symbol, const struct zint_seg segs[
     if (symbol->scale < 0.01f || symbol->scale > 200.0f) {
         return error_tag(ZINT_ERROR_INVALID_OPTION, symbol, 227, "Scale out of range (0.01 to 200)");
     }
-    if (symbol->dot_size < 0.01f || symbol->dot_size > 20.0f) {
-        return error_tag(ZINT_ERROR_INVALID_OPTION, symbol, 221, "Dot size out of range (0.01 to 20)");
+    if (symbol->dot_size < 0.01f || symbol->dot_size > 2.0f) { /* Note was max 20 */
+        return error_tag(ZINT_ERROR_INVALID_OPTION, symbol, 221, "Dot size out of range (0.01 to 2)");
     }
 
     if (symbol->height < 0.0f || symbol->height > 2000.0f) { /* Allow for 44 row CODABLOCKF at 45X each */

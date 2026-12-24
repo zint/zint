@@ -1,5 +1,5 @@
-% README.bsd 2025-12-17
-% Tested on FreeBSD 15.0-RELEASE (with X11 + GNOME installed), OpenBSD 7.8 (with X11) and NetBSD 10.1 (with X11)
+% README.bsd 2026-12-22
+% Tested on FreeBSD 15.2-RELEASE (with X11 + GNOME installed), OpenBSD 8.0 (with X11) and NetBSD 11.1 (with X11)
 
 1. Prerequisites for building zint
 ==================================
@@ -37,7 +37,6 @@ To install the gs1encoders library, optional but needed for GS1 Syntax Engine su
 Then clone the latest zint source
 
     git clone https://git.code.sf.net/p/zint/code zint
-    cd zint
 
 
 2. Prerequisites for building zint-qt

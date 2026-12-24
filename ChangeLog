@@ -1,4 +1,4 @@
-Version 2.16.0.9 (dev) not released yet (2026-12-20)
+Version 2.16.0.9 (dev) not released yet (2026-12-24)
 ====================================================
 
 **Incompatible changes**
@@ -20,6 +20,7 @@ Version 2.16.0.9 (dev) not released yet (2026-12-20)
   (may cause symbol size change)
 - DPD now warns if Destination Country Code is not ISO 3166-1
 - Rectangles in EPS now outputted with 4 decimal places (previously 2)
+- Dot size maximum is now 2X (was 20X)
 
 Changes
 -------
@@ -47,6 +48,8 @@ Changes
 - AUSPOST: support FCC 00 Null (DPID all zeroes) and allow variable length data
   input
 - general: new escape sequences `\L` (DLE), `\F` (FS), `\N` (US)
+- general: dot size now restricted to 2X (was 20X, which caused performance
+  problems) (props htjulia)
 - TELEPEN/TELEPEN_NUM: support AIM-defined Start/Stop characters with option
   "--vers=1" (API `option_2 = 1`)
 - TELEPEN_NUM: support switching to Full ASCII mode with DLE

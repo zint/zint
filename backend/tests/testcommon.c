@@ -48,6 +48,7 @@
 #endif
 #include <assert.h>
 #include <limits.h>
+#include <math.h>
 #include <sys/stat.h>
 #ifndef _WIN32
 #include <sys/wait.h> /* For WIFEXITED/WEXITSTATUS */
@@ -114,6 +115,13 @@ void assert_equal(int e1, int e2, const char *fmt, ...) {
     }
 }
 void assert_equalu64(uint64_t e1, uint64_t e2, const char *fmt, ...) {
+    testAssertNum++;
+    if (e1 != e2) {
+        va_list args; testAssertFailed++; va_start(args, fmt); vprintf(fmt, args); va_end(args); testFinish();
+        if (testAssertPPSymbol) { ZBarcode_Delete(*testAssertPPSymbol); testAssertPPSymbol = NULL; };
+    }
+}
+void assert_equaldbl(double e1, double e2, const char *fmt, ...) {
     testAssertNum++;
     if (e1 != e2) {
         va_list args; testAssertFailed++; va_start(args, fmt); vprintf(fmt, args); va_end(args); testFinish();
@@ -5000,6 +5008,105 @@ int testUtilZXingCPPCmpSegs(struct zint_symbol *symbol, char *msg, char *cmp_buf
     *s = '\0';
 
     return testUtilZXingCPPCmp(symbol, msg, cmp_buf, cmp_len, expected, expected_len, primary, ret_buf, p_ret_len);
+}
+
+/* Performance statistics stuff based on
+   https://github.com/modulovalue/benchmark_harness_plus
+   Copyright (c) 2025 Modestas Valauskas (modulovalue)
+   MIT License */
+/* SPDX-License-Identifier: MIT */
+
+static int perf_samples_comp(const void *a, const void *b) {
+    clock_t ca = *(const clock_t *) a;
+    clock_t cb = *(const clock_t *) b;
+    return ca < cb ? -1 : ca > cb ? 1 : 0;
+}
+
+void testUtilPerfSamplesSort(clock_t *samples, const int length) {
+    qsort(samples, length, sizeof(clock_t), perf_samples_comp);
+}
+
+/* Adapted from `z_stripf()` in "common.c" */
+#if defined(__GNUC__) && (__GNUC__ >= 4 || (__GNUC__ == 3 && __GNUC_MINOR__ >= 1))
+#define ZINT_TESTUTIL_NOINLINE __attribute__((__noinline__))
+#elif defined(_MSC_VER) && _MSC_VER >= 1310 /* MSVC 2003 (VC++ 7.1) */
+#define ZINT_TESTUTIL_NOINLINE __declspec(noinline)
+#else
+#define ZINT_TESTUTIL_NOINLINE
+#endif
+
+/* Removes excess precision from doubles */
+static ZINT_TESTUTIL_NOINLINE double stripd(const double arg) {
+    return *((volatile const double *) &arg);
+}
+
+/* Return average */
+double testUtilPerfSamplesMean(const clock_t *samples, const int length) {
+    int i;
+    double m = 0.0;
+    for (i = 0; i < length; i++) {
+        m += stripd(((double) samples[i] - m) / (i + 1));
+    }
+    return stripd(m);
+}
+
+/* Return median, assumes `sorted_samples` sorted */
+double testUtilPerfSamplesMedian(const clock_t *sorted_samples, const int length) {
+    const int mid = length / 2;
+    if (length == 0) {
+        return 0;
+    }
+    if (length & 1) {
+        return (double) sorted_samples[mid];
+    }
+    assert(sorted_samples[mid - 1] <= sorted_samples[mid]);
+    return stripd((sorted_samples[mid - 1] + sorted_samples[mid]) / 2.0);
+}
+
+/* Standard deviation with Bessel's correction (sample stddev as opposed to population stddev) */
+double testUtilPerfStdDev(const clock_t *samples, const int length, const double mean) {
+    int i;
+    double ret = 0.0;
+    if (mean <= 0.0) {
+        return 0.0;
+    }
+    if (length < 2) {
+        return 0.0;
+    }
+    for (i = 0; i < length; i++) {
+        ret += stripd(pow(samples[i] - mean, 2));
+    }
+    ret = stripd(sqrt(ret / (length - 1))); /* -1 Bessel's correction */
+    return ret;
+}
+
+/* Coefficient of variation (CV) (percentage) (sample variance) */
+double testUtilPerfCV(const clock_t *samples, const int length, const double mean) {
+    double cv;
+    if (mean <= 0.0) {
+        return -1.0;
+    }
+    cv = testUtilPerfStdDev(samples, length, mean) / mean;
+
+    return stripd(cv * 100.0);
+}
+
+const char *testUtilPerfReliability(const double cv) {
+    /*                               cv < 10%     10-20%  20%-50%     >= 50% */
+    static const char *grades[5] = { "Excellent", "Good", "Moderate", "Poor", "Fail" };
+    if (cv < 0.0) {
+        return grades[4];
+    }
+    if (cv < 10.0) {
+        return grades[0];
+    }
+    if (cv < 20.0) {
+        return grades[1];
+    }
+    if (cv < 50.0) {
+        return grades[2];
+    }
+    return grades[3];
 }
 
 /* vim: set ts=4 sw=4 et : */

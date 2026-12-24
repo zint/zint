@@ -1,6 +1,6 @@
 /*
     libzint - the open source barcode library
-    Copyright (C) 2019-2025 Robin Stuart <rstuart114@gmail.com>
+    Copyright (C) 2019-2026 Robin Stuart <rstuart114@gmail.com>
 
     Redistribution and use in source and binary forms, with or without
     modification, are permitted provided that the following conditions
@@ -92,11 +92,6 @@ static int u_sjis_int2(unsigned int u, unsigned int *dest) {
     }
     return 0;
 }
-
-#include <time.h>
-
-#define TEST_PERF_TIME(arg)     (((arg) * 1000.0) / CLOCKS_PER_SEC)
-#define TEST_PERF_RATIO(a1, a2) (a2 ? TEST_PERF_TIME(a1) / TEST_PERF_TIME(a2) : 0)
 
 #ifdef TEST_JUST_SAY_GNO
 #define TEST_INT_PERF_ITERATIONS    100

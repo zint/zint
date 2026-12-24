@@ -1,6 +1,6 @@
 % Zint Barcode Generator and Zint Barcode Studio User Manual
 % Version 2.16.0.9
-% November 2026
+% December 2026
 
 [//]: # ( vim: set ts=4 sw=4 et : )
 
@@ -1779,7 +1779,7 @@ normal squares by using the `--dotty` option. This option is only available for
 matrix symbologies, and is automatically selected for DotCode. The size of the
 dots can be adjusted using the `--dotsize` option followed by the diameter of
 the dot, where that diameter is in X-dimensions. The minimum dot size is 0.01,
-the maximum is 20. The default size is 0.8.
+the maximum is 2. The default size is 0.8.
 
 The default and minimum scale for raster output in dotty mode is 1.
 
@@ -1920,6 +1920,7 @@ int main(int argc, char **argv)
 {
     struct zint_symbol *symbol;
     symbol = ZBarcode_Create();
+    /* Options will be set here */
     ZBarcode_Encode(symbol, argv[1], 0);
     ZBarcode_Print(symbol, 0);
     ZBarcode_Delete(symbol);
@@ -2151,7 +2152,7 @@ So far our application is not very useful unless we plan to only make Code 128
 symbols and we don't mind that they only save to `"out.png"` (or to memory, as
 above). As with the CLI program, of course, these options can be altered. The
 way this is done is by altering the contents of the `zint_symbol` structure
-between the creation and encoding stages. The `zint_symbol` structure consists
+between the creation and encoding stages.[^14] The `zint_symbol` structure consists
 of the following members:
 
 -----------------------------------------------------------------------------
@@ -2163,7 +2164,7 @@ Member Name          Type        Meaning                    Default Value
 `height`             float       Symbol height in            Symbol dependent
                                  X-dimensions, excluding
                                  fixed width-to-height
-                                 symbols.[^14]
+                                 symbols.[^15]
 
 `scale`              float       Scale factor for            1.0
                                  adjusting size of image
@@ -2213,7 +2214,7 @@ Member Name          Type        Meaning                    Default Value
                                  `.eps`, `.pcx`, `.svg`,
                                  `.tif` or `.txt` followed
                                  by a terminating
-                                 `NUL`.[^15]
+                                 `NUL`.[^16]
 
 `primary`            character   Primary message data for    `""` (empty)
                      string      more complex symbols,
@@ -2341,13 +2342,16 @@ Member Name          Type        Meaning                    Default Value
 
 Table: API Structure `zint_symbol` {#tbl:api_structure_zint_symbol}
 
-[^14]: The `height` value is ignored for Aztec (including HIBC and Aztec Rune),
+[^14]: Note that the `zint_symbol` structure must be altered between the
+creation and encoding stages only. It must not be altered after an encode
+function is called.
+[^15]: The `height` value is ignored for Aztec (including HIBC and Aztec Rune),
 Code One, Data Matrix (including HIBC), DotCode, Grid Matrix, Han Xin, MaxiCode,
 QR Code (including HIBC, Micro QR, rMQR and UPNQR), and Ultracode - all of which
 have a fixed width-to-height ratio (or, in the case of Code One, a fixed
 height).
 
-[^15]: For Windows, `outfile` is assumed to be UTF-8 encoded.
+[^16]: For Windows, `outfile` is assumed to be UTF-8 encoded.
 
 To alter these values use the syntax shown in the example below. This code has
 the same result as the previous example except the output is now taller and
@@ -2513,10 +2517,10 @@ Value                      Effect
 -------------------------  ---------------------------------------------------
  0                         No options selected.
 
-`BARCODE_BIND_TOP`         Boundary bar above the symbol only.[^16]
+`BARCODE_BIND_TOP`         Boundary bar above the symbol only.[^17]
 
 `BARCODE_BIND`             Boundary bars above and below the symbol and
-                           between rows if stacking multiple symbols.[^17]
+                           between rows if stacking multiple symbols.[^18]
 
 `BARCODE_BOX`              Add a box surrounding the symbol and whitespace.
 
@@ -2543,7 +2547,7 @@ Value                      Effect
                            Symbols in Memory (raster)].
 
 `BARCODE_QUIET_ZONES`      Add compliant quiet zones (additional to any
-                           specified whitespace).[^18]
+                           specified whitespace).[^19]
 
 `BARCODE_NO_QUIET_ZONES`   Disable quiet zones, notably those with defaults.
 
@@ -2565,13 +2569,13 @@ Value                      Effect
 
 Table: API `output_options` Values {#tbl:api_output_options}
 
-[^16]: The `BARCODE_BIND_TOP` flag is set by default for DPD - see [6.1.10.7 DPD
+[^17]: The `BARCODE_BIND_TOP` flag is set by default for DPD - see [6.1.10.7 DPD
 Code].
 
-[^17]: The `BARCODE_BIND` flag is always set for Codablock F, Code 16K and Code
+[^18]: The `BARCODE_BIND` flag is always set for Codablock F, Code 16K and Code
 49. Special considerations apply to ITF-14 - see [6.1.2.6 ITF-14].
 
-[^18]: Codablock F, Code 16K, Code 49, EAN-13, EAN-8, EAN/UPC add-ons, ISBN,
+[^19]: Codablock F, Code 16K, Code 49, EAN-13, EAN-8, EAN/UPC add-ons, ISBN,
 ITF-14, UPC-A and UPC-E have compliant quiet zones added by default.
 
 ## 5.11 Setting the Input Mode
@@ -2830,7 +2834,7 @@ Value                       Meaning
 `ZINT_CAP_STACKABLE`        Is the symbology stackable? Note that stacked
                             symbologies are not stackable.
 
-`ZINT_CAP_EANUPC`[^19]      Is the symbology EAN/UPC?
+`ZINT_CAP_EANUPC`[^20]      Is the symbology EAN/UPC?
 
 `ZINT_CAP_COMPOSITE`        Does the symbology support composite data? (see
                             [6.3 GS1 Composite Symbols (ISO 24723)] below)
@@ -2866,7 +2870,7 @@ Value                       Meaning
 
 Table: API Capability Flags {#tbl:api_cap}
 
-[^19]: `ZINT_CAP_EANUPC` was previously named `ZINT_CAP_EXTENDABLE`, which is
+[^20]: `ZINT_CAP_EANUPC` was previously named `ZINT_CAP_EXTENDABLE`, which is
 still recognised.
 
 For example:
@@ -2893,7 +2897,7 @@ On successful encodation (after using `ZBarcode_Encode()` etc.) the `option_1`,
 create the barcode. This is useful for feedback if the values were left as
 defaults or were overridden by Zint.
 
-In particular for symbologies that have masks,[^20] `option_3` will contain the
+In particular for symbologies that have masks,[^21] `option_3` will contain the
 mask used as `(N + 1) << 8`, N being the mask. Also Aztec Code will return the
 actual ECC percentage used in `option_1` as `P << 8`, where P is the integer
 percentage, the low byte containing the values given in [#tbl:aztec_eccs] (with
@@ -2911,7 +2915,7 @@ least one.
 The `source`, `length` and `eci` members of `zint_seg` will be set accordingly -
 the unconverted data in `source`, the data length in `length`, and the character
 set the data was converted to in `eci`. Any check characters encoded will be
-included,[^21] and for GS1 data any `FNC1` separators will be represented as
+included,[^22] and for GS1 data any `FNC1` separators will be represented as
 `GS` (ASCII 29) characters. UPC-A and UPC-E data will be expanded to EAN-13, as
 will EAN-8 but only if it has an add-on (otherwise it will remain at 8 digits),
 and any add-ons will follow the 13 digits directly (no separator). GS1 Composite
@@ -2923,16 +2927,16 @@ is `DATA_MODE`, it remains in binary; otherwise it will be in UTF-8. The UTF-8
 source may be converted to the character set of the corresponding `eci` member
 using the two helper functions discussed next.
 
-[^20]: DotCode, Han Xin, Micro QR Code, QR Code and UPNQR have variable masks.
+[^21]: DotCode, Han Xin, Micro QR Code, QR Code and UPNQR have variable masks.
 Rectangular Micro QR Code has a fixed mask (4).
 
-[^21]: Except for Japanese Postal Code, whose check character is not truly
+[^22]: Except for Japanese Postal Code, whose check character is not truly
 representable in the encoded data.
 
 ## 5.17 UTF-8 to ECI convenience functions
 
 As a convenience the conversion done by Zint from UTF-8 to ECIs is exposed in
-two helper functions (compatible with the `libzueci`[^22] functions
+two helper functions (compatible with the `libzueci`[^23] functions
 `zueci_utf8_to_eci()` and `zueci_dest_len_eci()`):
 
 
@@ -2952,7 +2956,7 @@ returned in `p_dest_length`, may be smaller than the estimate given by
 NUL-terminated. The destination buffer is not NUL-terminated. The obsolete ECIs
 0, 1 and 2 are supported.
 
-[^22]: The library `libzueci`, which can convert both to and from UTF-8 and ECI,
+[^23]: The library `libzueci`, which can convert both to and from UTF-8 and ECI,
 is available at [https://sourceforge.net/projects/libzueci/](
 https://sourceforge.net/projects/libzueci/).
 
@@ -3588,7 +3592,7 @@ alphanumerics) are not recommended.
 #### 6.1.10.2 Code 128 Suppress Code Set C (Code Sets A and B only)
 
 It is sometimes advantageous to stop Code 128 from using Code Set C which
-compresses numerical data. The `BARCODE_CODE128AB`[^23] variant (symbology 60)
+compresses numerical data. The `BARCODE_CODE128AB`[^24] variant (symbology 60)
 suppresses Code Set C in favour of Code Sets A and B.
 
 ![`zint -b CODE128AB -d "130170X178"`](images/code128ab.svg){.lin}
@@ -3596,7 +3600,7 @@ suppresses Code Set C in favour of Code Sets A and B.
 Note that the special extra escapes mentioned above are not available for this
 variant (nor for any other).
 
-[^23]: `BARCODE_CODE128AB` previously used the name `BARCODE_CODE128B`, which is
+[^24]: `BARCODE_CODE128AB` previously used the name `BARCODE_CODE128B`, which is
 still recognised.
 
 #### 6.1.10.3 GS1-128
@@ -4190,7 +4194,7 @@ first and last digit are ignored, leaving a 4-digit DX Extract number in any
 case, which must be in the range 16 to 2047. The second format `"NNN-NN"`
 represents the DX Extract as two numbers separated by a dash (`-`), the first
 number being 1 to 3 digits (range 1 to 127) and the second 1 to 2 digits (range
-0 to 15).[^24]
+0 to 15).[^25]
 
 The optional frame number is a number in the range 0 to 63, and may have a half
 frame indicator `"A"` appended. Special character sequences (with or without a
@@ -4200,7 +4204,7 @@ number 62, `"K"` or `"00"` means frame number 63, and `"F"` means frame number
 
 A parity bit is automatically added by Zint.
 
-[^24]: The DX number may be looked up in The (Modified) Big Film Database at
+[^25]: The DX number may be looked up in The (Modified) Big Film Database at
 [https://thebigfilmdatabase.merinorus.com](
 https://thebigfilmdatabase.merinorus.com).
 
@@ -4462,7 +4466,7 @@ zint -b DATAMATRIX -d "A\^1BC\^1DEF" --extraesc
 encodes the data `"A<FNC1>BC<FNC1>DEF"`, where `<FNC1>` represents the `FNC1`
 character. If the data contains an extra escape sequence, it can be escaped by
 doubling the caret (`^`), i.e. `"\^^"` encodes `"\^"`. Note that if using ECIs
-with manual FNC1s then the ECIs must be ASCII compatible.[^25]
+with manual FNC1s then the ECIs must be ASCII compatible.[^26]
 
 By default Zint uses a "de facto" codeword placement for symbols of size 144 x
 144 (version 24). To override this and use the now clarified ISO/IEC standard
@@ -4486,7 +4490,7 @@ be given as `"123234"`. Note that both `ID1` and `ID2` must be non-zero, so e.g.
 `"123000"` or `"000123"` would be invalid IDs. If an ID is not given it defaults
 to `"001001"`.
 
-[^25]: ASCII-compatible ECIs are ECIs 3 to 18 and 21 to 27 (see
+[^26]: ASCII-compatible ECIs are ECIs 3 to 18 and 21 to 27 (see
 [#tbl:eci_codes]). Note in particular that ECI 899, 8-bit binary, is not
 considered ASCII-compatible.
 

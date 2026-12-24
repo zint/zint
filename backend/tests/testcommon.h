@@ -66,6 +66,7 @@ extern "C" {
 
 #include <errno.h>
 #include <stdio.h>
+#include <time.h>
 #include "../common.h"
 
 #ifdef _MSC_VER
@@ -130,6 +131,7 @@ void assert_null(const void *exp, const char *fmt, ...);
 void assert_nonnull(const void *exp, const char *fmt, ...);
 void assert_equal(int e1, int e2, const char *fmt, ...);
 void assert_equalu64(uint64_t e1, uint64_t e2, const char *fmt, ...);
+void assert_equaldbl(double e1, double e2, const char *fmt, ...);
 void assert_notequal(int e1, int e2, const char *fmt, ...);
 #else
 #define assert_exp(exp, ...) \
@@ -143,6 +145,7 @@ void assert_notequal(int e1, int e2, const char *fmt, ...);
 #define assert_nonnull(ptr, ...) assert_exp((ptr) != NULL, __VA_ARGS__)
 #define assert_equal(e1, e2, ...) assert_exp((e1) == (e2), __VA_ARGS__)
 #define assert_equalu64 assert_equal
+#define assert_equaldbl assert_equal
 #define assert_notequal(e1, e2, ...) assert_exp((e1) != (e2), __VA_ARGS__)
 #endif
 
@@ -235,6 +238,18 @@ int testUtilZXingCPPCmp(struct zint_symbol *symbol, char *msg, char *cmp_buf, in
             int expected_len, const char *primary, char *ret_buf, int *p_ret_len);
 int testUtilZXingCPPCmpSegs(struct zint_symbol *symbol, char *msg, char *cmp_buf, int cmp_len,
             const struct zint_seg segs[], const int seg_count, const char *primary, char *ret_buf, int *p_ret_len);
+
+/* Performance stuff */
+
+#define TEST_PERF_TIME(arg) ((arg) * 1000.0 / CLOCKS_PER_SEC)
+#define TEST_PERF_RATIO(a1, a2) ((a2) ? TEST_PERF_TIME(a1) / TEST_PERF_TIME(a2) : 0)
+
+void testUtilPerfSamplesSort(clock_t *samples, int const length);
+double testUtilPerfSamplesMean(const clock_t *samples, const int length);
+double testUtilPerfSamplesMedian(const clock_t *sorted_samples, const int length);
+double testUtilPerfStdDev(const clock_t *samples, const int length, const double mean);
+double testUtilPerfCV(const clock_t *samples, const int length, const double mean);
+const char *testUtilPerfReliability(const double cv);
 
 #ifdef __cplusplus
 }

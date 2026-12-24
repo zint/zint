@@ -376,7 +376,7 @@ static int validate_float(const char source[], const int allow_neg, float *const
         const char *e;
         for (e = dot + strlen(dot) - 1; e > dot && *e == '0'; e--); /* Ignore trailing zeroes */
         fract_len = (int) (e + 1 - dot);
-        assert(fract_len);
+        assert(fract_len > 0);
         if (fract_len > 7) {
             cpy_str(errbuf, ERRBUF_SIZE, "fractional part must be 7 digits maximum");
             return 0;
@@ -2396,7 +2396,7 @@ int main(int argc, char **argv) {
             case '?': {
                     /* Workaround musl `optind` bug - see https://www.openwall.com/lists/musl/2025/12/19/1 */
                     const int idx = optind <= argc ? optind - 1 : argc - 1;
-                    /* NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) disable clang-tidy-23 warning */
+                    /* NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) disable clang-tidy-23 tainted index */
                     const char *const arg = argv[idx] ? argv[idx] : "?";
                     if (optopt) {
                         for (i = 0; i < ARRAY_SIZE(long_options) && long_options[i].val != optopt; i++);

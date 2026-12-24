@@ -30,10 +30,7 @@
  */
 /* SPDX-License-Identifier: BSD-3-Clause */
 
-#include <time.h>
 #include "testcommon.h"
-
-#define TEST_PERF_TIME(arg) ((arg) * 1000.0 / CLOCKS_PER_SEC)
 
 struct perf_item {
     int symbology;
@@ -53,7 +50,7 @@ struct perf_item {
 static void test_perf(const testCtx *const p_ctx, const int default_iterations, const struct perf_item *data,
                 const int data_size, const char *const outfile) {
     int debug = p_ctx->debug & 0xFFFF;
-    /* Hack (use "-d $((256 + (flg << 16)))") to select whether to time (`ZBarcode_Create()` always timed):
+    /* Hack (use "-d $(expr (256 + (flg << 16)))") to select whether to time (`ZBarcode_Create()` always timed):
              1. `ZBarcode_Encode()`
              2. `ZBarcode_Buffer()`
              4. `ZBarcode_Buffer()` with `OUT_BUFFER_INTERMEDIATE`
@@ -65,12 +62,13 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
     int i, length, ret;
     struct zint_symbol *symbol = NULL;
 
-    clock_t start;
-    clock_t total_create = 0, total_encode = 0, total_buffer = 0, total_buf_inter = 0, total_print = 0, total_memfile = 0;
-    clock_t diff_create, diff_encode, diff_buffer, diff_buf_inter, diff_print, diff_memfile;
-    int comment_max = 0;
-
     const int iterations = p_ctx->arg ? p_ctx->arg : default_iterations; /* Use "-a N" to set iterations */
+    int warm_up;
+
+    clock_t total_create = 0, total_encode = 0, total_buffer = 0, total_buf_inter = 0, total_print = 0;
+    clock_t total_memfile = 0;
+    clock_t *samples_encode = (clock_t *) z_alloca(sizeof(clock_t) * iterations);
+    int comment_max = 0;
 
     const char *text;
 
@@ -80,6 +78,16 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
 
     testStartSymbol(p_ctx->func_name, &symbol);
 
+    /* TODO: make warm up iterations configurable */
+    if (iterations < 1000) {
+        warm_up = 100;
+    } else {
+        warm_up = iterations / 10;
+        if (warm_up > 500) {
+            warm_up = 500;
+        }
+    }
+
     for (i = 0; i < data_size; i++) {
         if ((int) strlen(data[i].comment) > comment_max) comment_max = (int) strlen(data[i].comment);
     }
@@ -88,16 +96,30 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
 
     for (i = 0; i < data_size; i++) {
         int j;
+        clock_t sum_create = 0, sum_encode = 0, sum_buffer = 0, sum_buf_inter = 0, sum_print = 0, sum_memfile = 0;
+        clock_t min_create = 0, min_encode = 0, min_buffer = 0, min_buf_inter = 0, min_print = 0, min_memfile = 0;
+        double median_encode = 0.0;
+        double cv_encode = 0.0;
 
         if (testContinue(p_ctx, i)) continue;
 
-        diff_create = diff_encode = diff_buffer = diff_buf_inter = diff_print = 0, diff_memfile = 0;
+        if (!flg || (flg & 1)) {
+            memset(samples_encode, 0, sizeof(clock_t) * iterations);
+        }
 
-        for (j = 0; j < iterations; j++) {
+        for (j = 0; j < warm_up + iterations; j++) {
+            const int not_warming_up = j >= warm_up;
             int have_encoded = 0;
+            clock_t start, diff;
             start = clock();
             symbol = ZBarcode_Create();
-            diff_create += clock() - start;
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_create += diff;
+                if (min_create == 0 || diff < min_create) {
+                    min_create = diff;
+                }
+            }
             assert_nonnull(symbol, "Symbol not created\n");
 
             if (strlen(data[i].composite_primary)) {
@@ -125,7 +147,14 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
             if (!flg || (flg & 1)) {
                 start = clock();
                 ret = ZBarcode_Encode(symbol, TCU(text), length);
-                diff_encode += clock() - start;
+                diff = clock() - start;
+                if (not_warming_up) {
+                    sum_encode += diff;
+                    if (min_encode == 0 || diff < min_encode) {
+                        min_encode = diff;
+                    }
+                    samples_encode[j - warm_up] = diff;
+                }
                 assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode ret %d != %d (%s)\n",
                             i, ret, data[i].ret, symbol->errtxt);
                 have_encoded = 1;
@@ -140,7 +169,13 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
                 }
                 start = clock();
                 ret = ZBarcode_Buffer(symbol, 0 /*rotate_angle*/);
-                diff_buffer += clock() - start;
+                diff = clock() - start;
+                if (not_warming_up) {
+                    sum_buffer += diff;
+                    if (min_buffer == 0 || diff < min_buffer) {
+                        min_buffer = diff;
+                    }
+                }
                 assert_zero(ret, "i:%d ZBarcode_Buffer ret %d != 0 (%s)\n", i, ret, symbol->errtxt);
             }
 
@@ -154,7 +189,13 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
                 symbol->output_options |= OUT_BUFFER_INTERMEDIATE;
                 start = clock();
                 ret = ZBarcode_Buffer(symbol, 0 /*rotate_angle*/);
-                diff_buf_inter += clock() - start;
+                diff = clock() - start;
+                if (not_warming_up) {
+                    sum_buf_inter += diff;
+                    if (min_buf_inter == 0 || diff < min_buf_inter) {
+                        min_buf_inter = diff;
+                    }
+                }
                 assert_zero(ret, "i:%d ZBarcode_Buffer OUT_BUFFER_INTERMEDIATE ret %d != 0 (%s)\n",
                             i, ret, symbol->errtxt);
                 symbol->output_options &= ~OUT_BUFFER_INTERMEDIATE; /* Undo */
@@ -172,7 +213,13 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
                 }
                 start = clock();
                 ret = ZBarcode_Print(symbol, 0 /*rotate_angle*/);
-                diff_print += clock() - start;
+                diff = clock() - start;
+                if (not_warming_up) {
+                    sum_print += diff;
+                    if (min_print == 0 || diff < min_print) {
+                        min_print = diff;
+                    }
+                }
                 assert_zero(ret, "i:%d ZBarcode_Print ret %d != 0 (%s)\n", i, ret, symbol->errtxt);
                 assert_zero(testUtilRemove(symbol->outfile), "i:%d testUtilRemove(%s) != 0\n", i, symbol->outfile);
             }
@@ -190,8 +237,15 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
                 }
                 start = clock();
                 ret = ZBarcode_Print(symbol, 0 /*rotate_angle*/);
-                diff_memfile += clock() - start;
-                assert_zero(ret, "i:%d ZBarcode_Print BARCODE_MEMORY_FILE ret %d != 0 (%s)\n", i, ret, symbol->errtxt);
+                diff = clock() - start;
+                if (not_warming_up) {
+                    sum_memfile += diff;
+                    if (min_memfile == 0 || diff < min_memfile) {
+                        min_memfile = diff;
+                    }
+                }
+                assert_zero(ret, "i:%d ZBarcode_Print BARCODE_MEMORY_FILE ret %d != 0 (%s)\n",
+                            i, ret, symbol->errtxt);
                 symbol->output_options &= ~BARCODE_MEMORY_FILE; /* Undo */
             }
 
@@ -203,23 +257,38 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
             ZBarcode_Delete(symbol);
         }
 
-        printf("     %*s: encode % 8gms, buffer % 8gms, buf_inter % 8gms, print % 8gms, memfile % 8gms, create % 8gms\n",
-                comment_max, data[i].comment,
-                TEST_PERF_TIME(diff_encode), TEST_PERF_TIME(diff_buffer), TEST_PERF_TIME(diff_buf_inter),
-                TEST_PERF_TIME(diff_print), TEST_PERF_TIME(diff_memfile), TEST_PERF_TIME(diff_create));
+        if (!flg || (flg & 1)) {
+            testUtilPerfSamplesSort(samples_encode, data_size);
+            median_encode = testUtilPerfSamplesMedian(samples_encode, data_size);
+            cv_encode = testUtilPerfCV(samples_encode, data_size, median_encode);
+        }
 
-        total_create += diff_create;
-        total_encode += diff_encode;
-        total_buffer += diff_buffer;
-        total_buf_inter += diff_buf_inter;
-        total_print += diff_print;
-        total_memfile += diff_memfile;
+        printf("     %*s:", comment_max, data[i].comment);
+        if (!flg || (flg & 1)) {
+            printf(" encode % 8gms,% 8g,% 8g %c;", TEST_PERF_TIME(sum_encode), TEST_PERF_TIME(min_encode),
+                    TEST_PERF_TIME(median_encode), testUtilPerfReliability(cv_encode)[0]);
+        }
+        if (!flg || (flg & 2)) printf(" buffer % 8gms;", TEST_PERF_TIME(sum_buffer));
+        if (!flg || (flg & 4)) printf(" buf_inter % 8gms;", TEST_PERF_TIME(sum_buf_inter));
+        if (!flg || (flg & 8)) printf(" print % 8gms;", TEST_PERF_TIME(sum_print));
+        if (!flg || (flg & 16)) printf(" memfile % 8gms;", TEST_PERF_TIME(sum_memfile));
+        printf(" create % 8gms\n", TEST_PERF_TIME(sum_create));
+
+        total_create += sum_create;
+        total_encode += sum_encode;
+        total_buffer += sum_buffer;
+        total_buf_inter += sum_buf_inter;
+        total_print += sum_print;
+        total_memfile += sum_memfile;
     }
     if (p_ctx->index == -1) {
-        printf("     %*s: encode % 8gms, buffer % 8gms, buf_inter % 8gms, print % 8gms, memfile % 8gms, create % 8gms\n",
-                comment_max, "totals",
-                TEST_PERF_TIME(total_encode), TEST_PERF_TIME(total_buffer), TEST_PERF_TIME(total_buf_inter),
-                TEST_PERF_TIME(total_print), TEST_PERF_TIME(total_memfile), TEST_PERF_TIME(total_create));
+        printf("     %*s:", comment_max, "totals");
+        if (!flg || (flg & 1)) printf(" encode % 8gms;%s", TEST_PERF_TIME(total_encode), "                    ");
+        if (!flg || (flg & 2)) printf(" buffer % 8gms;", TEST_PERF_TIME(total_buffer));
+        if (!flg || (flg & 4)) printf(" buf_inter % 8gms;", TEST_PERF_TIME(total_buf_inter));
+        if (!flg || (flg & 8)) printf(" print % 8gms;", TEST_PERF_TIME(total_print));
+        if (!flg || (flg & 16)) printf(" memfile % 8gms;", TEST_PERF_TIME(total_memfile));
+        printf(" create % 8gms\n", TEST_PERF_TIME(total_create));
     }
 
     testFinish();
@@ -712,7 +781,7 @@ static void test_postal(const testCtx *const p_ctx) {
     static const struct perf_item data[] = {
         /*  0*/ { BARCODE_POSTNET, -1, -1, -1, -1, "12345678901", "", 0, 2, 123, "POSTNET 11" },
         /*  1*/ { BARCODE_PLANET, -1, -1, -1, -1, "1234567890123", "", 0, 2, 143, "PLANET 13" },
-        /*  2*/ { BARCODE_KOREAPOST, -1, -1, -1, -1, "123456", "", 0, 1, 167, "KOREAPOST 6" },
+        /*  2*/ { BARCODE_KOREAPOST, -1, -1, -1, -1, "123456", "", 0, 1, 168, "KOREAPOST 6" },
     };
     const int data_size = ARRAY_SIZE(data);
     const int default_iterations = 10 * 1000;

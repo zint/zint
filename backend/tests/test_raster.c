@@ -81,7 +81,9 @@ static void test_options(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, BARCODE_CODE128, -1 /*input_mode*/, -1 /*eci*/, -1 /*option_1*/, -1, -1, -1 /*output_options*/, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, BARCODE_CODE128, -1 /*input_mode*/, -1 /*eci*/,
+                                    -1 /*option_1*/, -1, -1, -1 /*output_options*/,
+                                    data[i].data, -1, debug);
 
         if (data[i].fgcolour) {
             strcpy(symbol->fgcolour, data[i].fgcolour);
@@ -91,13 +93,18 @@ static void test_options(const testCtx *const p_ctx) {
         }
 
         ret = ZBarcode_Encode_and_Buffer(symbol, (unsigned char *) data[i].data, length, data[i].rotate_angle);
-        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode ret %d != %d (%s)\n", i, ret, data[i].ret, symbol->errtxt);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode ret %d != %d (%s)\n",
+                        i, ret, data[i].ret, symbol->errtxt);
 
         if (ret < 5) {
-            assert_equal(symbol->rows, data[i].expected_rows, "i:%d symbol->rows %d != %d (%s)\n", i, symbol->rows, data[i].expected_rows, data[i].data);
-            assert_equal(symbol->width, data[i].expected_width, "i:%d symbol->width %d != %d (%s)\n", i, symbol->width, data[i].expected_width, data[i].data);
-            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d symbol->bitmap_width %d != %d\n", i, symbol->bitmap_width, data[i].expected_bitmap_width);
-            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d symbol->bitmap_height %d != %d\n", i, symbol->bitmap_height, data[i].expected_bitmap_height);
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d symbol->rows %d != %d (%s)\n",
+                            i, symbol->rows, data[i].expected_rows, data[i].data);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d symbol->width %d != %d (%s)\n",
+                            i, symbol->width, data[i].expected_width, data[i].data);
+            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d symbol->bitmap_width %d != %d\n",
+                            i, symbol->bitmap_width, data[i].expected_bitmap_width);
+            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d symbol->bitmap_height %d != %d\n",
+                            i, symbol->bitmap_height, data[i].expected_bitmap_height);
         }
 
         ZBarcode_Delete(symbol);
@@ -665,16 +672,18 @@ static void test_upcean_hrt(const testCtx *const p_ctx) {
         }
 
         assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
         assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
         assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
         assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_bitmap_width);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                        data[i].expected_bitmap_width);
         assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
-                    "i:%d (%s) symbol->bitmap_height %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_bitmap_height);
+                        "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                        data[i].expected_bitmap_height);
 
         assert_nonzero(symbol->bitmap_height > data[i].expected_text_row,
                     "i:%d symbol->bitmap_height %d <= data[i].expected_text_row %d\n",
@@ -684,9 +693,9 @@ static void test_upcean_hrt(const testCtx *const p_ctx) {
             if (i && data[i - 1].symbology == symbol->symbology && data[i - 1].show_hrt
                     && data[i - 1].expected_text_row != -1) {
                 assert_nonzero(data[i].expected_bitmap_height > data[i - 1].expected_text_row,
-                            "i:%d (%s) expected_bitmap_height %d <= previous expected_text_row %d\n",
-                            i, testUtilBarcodeName(data[i].symbology), data[i].expected_bitmap_height,
-                            data[i - 1].expected_text_row);
+                                "i:%d (%s) expected_bitmap_height %d <= previous expected_text_row %d\n",
+                                i, testUtilBarcodeName(data[i].symbology), data[i].expected_bitmap_height,
+                                data[i - 1].expected_text_row);
             }
         } else {
             int text_bits_set = 0;
@@ -785,7 +794,9 @@ static void test_row_separator(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/, data[i].option_1, -1, data[i].option_3, -1 /*output_options*/, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/,
+                                    data[i].option_1, -1, data[i].option_3, -1 /*output_options*/,
+                                    data[i].data, -1, debug);
         if (data[i].border_width != -1) {
             symbol->border_width = data[i].border_width;
         }
@@ -797,31 +808,45 @@ static void test_row_separator(const testCtx *const p_ctx) {
         assert_equal(ret, data[i].ret, "i:%d ret %d != %d (%s)\n", i, ret, data[i].ret, symbol->errtxt);
         assert_nonnull(symbol->bitmap, "i:%d (%s) symbol->bitmap NULL\n", i, testUtilBarcodeName(data[i].symbology));
 
-        assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n", i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
-        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
-        assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
-        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n", i, testUtilBarcodeName(data[i].symbology),
-                    symbol->bitmap_width, data[i].expected_bitmap_width);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n", i, testUtilBarcodeName(data[i].symbology),
-                    symbol->bitmap_height, data[i].expected_bitmap_height);
+        assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+        assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                        data[i].expected_bitmap_width);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                        data[i].expected_bitmap_height);
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
-        for (j = data[i].expected_separator_row; j < data[i].expected_separator_row + data[i].expected_separator_height; j++) {
+        for (j = data[i].expected_separator_row;
+                j < data[i].expected_separator_row + data[i].expected_separator_height; j++) {
             separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col);
-            assert_nonzero(separator_bits_set, "i:%d (%s) separator_bits_set (%d, %d) zero\n", i, testUtilBarcodeName(data[i].symbology), j, data[i].expected_separator_col);
+            assert_nonzero(separator_bits_set, "i:%d (%s) separator_bits_set (%d, %d) zero\n",
+                            i, testUtilBarcodeName(data[i].symbology), j, data[i].expected_separator_col);
         }
 
         if (data[i].expected_separator_row > 0) {
             if (symbol->rows > 1) {
                 j = data[i].expected_separator_row - 1;
-                separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col + 2); /* Need to add 2 to skip to 1st blank of start row character */
-                assert_zero(separator_bits_set, "i:%d (%s) separator_bits_set (%d, %d) before non-zero\n", i, testUtilBarcodeName(data[i].symbology), j, data[i].expected_separator_col);
+                /* Need to add 2 to skip to 1st blank of start row character */
+                separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col + 2);
+                assert_zero(separator_bits_set, "i:%d (%s) separator_bits_set (%d, %d) before non-zero\n",
+                            i, testUtilBarcodeName(data[i].symbology), j, data[i].expected_separator_col);
             }
 
             j = data[i].expected_separator_row + data[i].expected_separator_height;
-            separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col + 2); /* Need to add 2 to skip to 1st blank of start row character */
-            assert_zero(separator_bits_set, "i:%d (%s) separator_bits_set (%d, %d) after non-zero\n", i, testUtilBarcodeName(data[i].symbology), j, data[i].expected_separator_col);
+            /* Need to add 2 to skip to 1st blank of start row character */
+            separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col + 2);
+            assert_zero(separator_bits_set, "i:%d (%s) separator_bits_set (%d, %d) after non-zero\n",
+                        i, testUtilBarcodeName(data[i].symbology), j, data[i].expected_separator_col);
         }
 
         ZBarcode_Delete(symbol);
@@ -872,7 +897,9 @@ static void test_stacking(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/, data[i].option_1, -1, data[i].option_3, data[i].output_options, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/,
+                                    data[i].option_1, -1, data[i].option_3, data[i].output_options,
+                                    data[i].data, -1, debug);
         ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
         assert_zero(ret, "i:%d ret %d != zero\n", i, ret);
 
@@ -884,29 +911,41 @@ static void test_stacking(const testCtx *const p_ctx) {
         assert_zero(ret, "i:%d ret %d != zero\n", i, ret);
         assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, data[i].symbology);
 
-        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n", i, data[i].symbology, symbol->height, data[i].expected_height);
-        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n", i, data[i].symbology, symbol->rows, data[i].expected_rows);
-        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n", i, data[i].symbology, symbol->width, data[i].expected_width);
-        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n", i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%d) symbol->bitmap_height %d != %d\n", i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
+        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n",
+                        i, data[i].symbology, symbol->height, data[i].expected_height);
+        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n",
+                        i, data[i].symbology, symbol->rows, data[i].expected_rows);
+        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n",
+                        i, data[i].symbology, symbol->width, data[i].expected_width);
+        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%d) symbol->bitmap_height %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
         if (data[i].expected_separator_row != -1) {
-            for (j = data[i].expected_separator_row; j < data[i].expected_separator_row + data[i].expected_separator_height; j++) {
+            for (j = data[i].expected_separator_row;
+                    j < data[i].expected_separator_row + data[i].expected_separator_height; j++) {
                 separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col);
-                assert_nonzero(separator_bits_set, "i:%d (%d) separator_bits_set (%d, %d) zero\n", i, data[i].symbology, j, data[i].expected_separator_col);
+                assert_nonzero(separator_bits_set, "i:%d (%d) separator_bits_set (%d, %d) zero\n",
+                                i, data[i].symbology, j, data[i].expected_separator_col);
             }
 
             if (symbol->rows > 1) {
                 j = data[i].expected_separator_row - 1;
                 separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col);
-                assert_zero(separator_bits_set, "i:%d (%d) separator_bits_set (%d, %d) before non-zero\n", i, data[i].symbology, j, data[i].expected_separator_col);
+                assert_zero(separator_bits_set, "i:%d (%d) separator_bits_set (%d, %d) before non-zero\n",
+                            i, data[i].symbology, j, data[i].expected_separator_col);
             }
 
             j = data[i].expected_separator_row + data[i].expected_separator_height;
             separator_bits_set = is_row_column_black(symbol, j, data[i].expected_separator_col);
-            assert_zero(separator_bits_set, "i:%d (%d) separator_bits_set (%d, %d) after non-zero\n", i, data[i].symbology, j, data[i].expected_separator_col);
+            assert_zero(separator_bits_set, "i:%d (%d) separator_bits_set (%d, %d) after non-zero\n",
+                        i, data[i].symbology, j, data[i].expected_separator_col);
         }
 
         ZBarcode_Delete(symbol);
@@ -930,16 +969,21 @@ static void test_stacking_too_many(const testCtx *const p_ctx) {
     assert_nonnull(symbol, "Symbol not created\n");
 
     for (i = 0; i < 200; i++) {
-        length = testUtilSetSymbol(symbol, BARCODE_CODE128, -1 /*input_mode*/, -1 /*eci*/, -1 /*option_1*/, -1, -1, -1, data, -1, debug);
+        length = testUtilSetSymbol(symbol, BARCODE_CODE128, -1 /*input_mode*/, -1 /*eci*/,
+                                    -1 /*option_1*/, -1, -1, -1,
+                                    data, -1, debug);
         ret = ZBarcode_Encode(symbol, TCU(data), length);
         assert_zero(ret, "i:%d ret %d != zero\n", i, ret);
     }
     assert_equal(symbol->rows, 200, "symbol->rows %d != 200\n", symbol->rows);
 
-    length = testUtilSetSymbol(symbol, BARCODE_CODE128, -1 /*input_mode*/, -1 /*eci*/, -1 /*option_1*/, -1, -1, -1, data, -1, debug);
+    length = testUtilSetSymbol(symbol, BARCODE_CODE128, -1 /*input_mode*/, -1 /*eci*/,
+                                -1 /*option_1*/, -1, -1, -1,
+                                data, -1, debug);
     ret = ZBarcode_Encode(symbol, TCU(data), length);
     assert_equal(ret, ZINT_ERROR_TOO_LONG, "ret %d != ZINT_ERROR_TOO_LONG\n", ret);
-    assert_zero(strcmp(symbol->errtxt, expected_errtxt), "symbol->errtxt(%s) != expected_errtxt(%s)\n", symbol->errtxt, expected_errtxt);
+    assert_zero(strcmp(symbol->errtxt, expected_errtxt), "symbol->errtxt(%s) != expected_errtxt(%s)\n",
+                symbol->errtxt, expected_errtxt);
 
     ZBarcode_Delete(symbol);
 
@@ -1089,7 +1133,9 @@ static void test_output_options(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/, -1 /*option_1*/, -1, -1, data[i].output_options, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/,
+                                    -1 /*option_1*/, -1, -1,
+                                    data[i].output_options, data[i].data, -1, debug);
         if (data[i].whitespace_width != -1) {
             symbol->whitespace_width = data[i].whitespace_width;
         }
@@ -1104,32 +1150,50 @@ static void test_output_options(const testCtx *const p_ctx) {
         }
 
         ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
-        assert_zero(ret, "i:%d ZBarcode_Encode(%s) ret %d != 0 (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
+        assert_zero(ret, "i:%d ZBarcode_Encode(%s) ret %d != 0 (%s)\n",
+                    i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
 
         ret = ZBarcode_Buffer(symbol, data[i].rotate_angle);
-        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Buffer(%s) ret %d != %d (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Buffer(%s) ret %d != %d (%s)\n",
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
 
         if (ret < 5) {
-            assert_nonnull(symbol->bitmap, "i:%d (%s) symbol->bitmap NULL\n", i, testUtilBarcodeName(data[i].symbology));
+            assert_nonnull(symbol->bitmap, "i:%d (%s) symbol->bitmap NULL\n",
+                            i, testUtilBarcodeName(data[i].symbology));
 
-            if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+            if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+                testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+            }
 
-            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n", i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
-            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
-            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
-            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n", i, testUtilBarcodeName(data[i].symbology),
-                        symbol->bitmap_width, data[i].expected_bitmap_width);
-            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n", i, testUtilBarcodeName(data[i].symbology),
-                        symbol->bitmap_height, data[i].expected_bitmap_height);
+            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width,
+                            "i:%d (%s) symbol->bitmap_width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology),
+                            symbol->bitmap_width, data[i].expected_bitmap_width);
+            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                            "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology),
+                            symbol->bitmap_height, data[i].expected_bitmap_height);
 
             if (data[i].expected_set != -1) {
-                assert_nonzero(data[i].expected_set_row < data[i].expected_bitmap_height, "i:%d (%s) expected_set_row %d >= expected_bitmap_height %d\n",
-                        i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_row, data[i].expected_bitmap_height);
+                assert_nonzero(data[i].expected_set_row < data[i].expected_bitmap_height,
+                                "i:%d (%s) expected_set_row %d >= expected_bitmap_height %d\n",
+                                i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_row,
+                                data[i].expected_bitmap_height);
                 ret = is_row_column_black(symbol, data[i].expected_set_row, data[i].expected_set_col);
                 if (data[i].expected_set) {
-                    assert_nonzero(ret, "i:%d (%s) is_row_column_black(%d, %d) zero\n", i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_row, data[i].expected_set_col);
+                    assert_nonzero(ret, "i:%d (%s) is_row_column_black(%d, %d) zero\n",
+                                    i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_row,
+                                    data[i].expected_set_col);
                 } else {
-                    assert_zero(ret, "i:%d (%s) is_row_column_black(%d, %d) non-zero\n", i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_row, data[i].expected_set_col);
+                    assert_zero(ret, "i:%d (%s) is_row_column_black(%d, %d) non-zero\n",
+                                i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_row,
+                                data[i].expected_set_col);
                 }
             }
         }
@@ -1177,7 +1241,9 @@ static void test_dcontent_string_wrap(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/, -1 /*option_1*/, -1, -1, data[i].output_options, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/,
+                                    -1 /*option_1*/, -1, -1, data[i].output_options,
+                                    data[i].data, -1, debug);
 
         ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
         assert_zero(ret, "i:%d ZBarcode_Encode(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
@@ -1189,13 +1255,21 @@ static void test_dcontent_string_wrap(const testCtx *const p_ctx) {
         assert_zero(ret, "i:%d ZBarcode_Buffer(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
         assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, data[i].symbology);
 
-        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n", i, data[i].symbology, symbol->height, data[i].expected_height);
-        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n", i, data[i].symbology, symbol->rows, data[i].expected_rows);
-        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n", i, data[i].symbology, symbol->width, data[i].expected_width);
-        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n", i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%d) symbol->bitmap_height %d != %d\n", i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
+        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n",
+                        i, data[i].symbology, symbol->height, data[i].expected_height);
+        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n",
+                        i, data[i].symbology, symbol->rows, data[i].expected_rows);
+        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n",
+                        i, data[i].symbology, symbol->width, data[i].expected_width);
+        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%d) symbol->bitmap_height %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
         ret = ZBarcode_Print(symbol, 0);
         assert_zero(ret, "i:%d ZBarcode_Print(%d) ret %d != 0\n", i, data[i].symbology, ret);
@@ -1250,7 +1324,9 @@ static void test_code128_utf8(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, BARCODE_CODE128, UNICODE_MODE, -1 /*eci*/, -1 /*option_1*/, -1, -1, -1 /*output_options*/, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, BARCODE_CODE128, UNICODE_MODE, -1 /*eci*/,
+                                    -1 /*option_1*/, -1, -1, -1 /*output_options*/,
+                                    data[i].data, -1, debug);
 
         ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
         assert_zero(ret, "i:%d ZBarcode_Encode(%d) ret %d != 0 %s\n", i, BARCODE_CODE128, ret, symbol->errtxt);
@@ -1259,13 +1335,21 @@ static void test_code128_utf8(const testCtx *const p_ctx) {
         assert_zero(ret, "i:%d ZBarcode_Buffer(%d) ret %d != 0\n", i, BARCODE_CODE128, ret);
         assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, BARCODE_CODE128);
 
-        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n", i, BARCODE_CODE128, symbol->height, data[i].expected_height);
-        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n", i, BARCODE_CODE128, symbol->rows, data[i].expected_rows);
-        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n", i, BARCODE_CODE128, symbol->width, data[i].expected_width);
-        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n", i, BARCODE_CODE128, symbol->bitmap_width, data[i].expected_bitmap_width);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%d) symbol->bitmap_height %d != %d\n", i, BARCODE_CODE128, symbol->bitmap_height, data[i].expected_bitmap_height);
+        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n",
+                        i, BARCODE_CODE128, symbol->height, data[i].expected_height);
+        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n",
+                        i, BARCODE_CODE128, symbol->rows, data[i].expected_rows);
+        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n",
+                        i, BARCODE_CODE128, symbol->width, data[i].expected_width);
+        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n",
+                        i, BARCODE_CODE128, symbol->bitmap_width, data[i].expected_bitmap_width);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%d) symbol->bitmap_height %d != %d\n",
+                        i, BARCODE_CODE128, symbol->bitmap_height, data[i].expected_bitmap_height);
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
         ret = ZBarcode_Print(symbol, 0);
         assert_zero(ret, "i:%d ZBarcode_Print(%d) ret %d != 0\n", i, BARCODE_CODE128, ret);
@@ -1273,12 +1357,14 @@ static void test_code128_utf8(const testCtx *const p_ctx) {
 
         text_bits_set = 0;
         row = data[i].expected_text_row;
-        for (column = data[i].expected_text_col; column < data[i].expected_text_col + data[i].expected_text_len; column++) {
+        for (column = data[i].expected_text_col;
+                column < data[i].expected_text_col + data[i].expected_text_len; column++) {
             if (is_row_column_black(symbol, row, column)) {
                 text_bits_set++;
             }
         }
-        assert_equal(text_bits_set, data[i].expected_text_len, "i:%d (%d) text_bits_set %d != expected_text_len %d\n", i, BARCODE_CODE128, text_bits_set, data[i].expected_text_len);
+        assert_equal(text_bits_set, data[i].expected_text_len, "i:%d (%d) text_bits_set %d != expected_text_len %d\n",
+                        i, BARCODE_CODE128, text_bits_set, data[i].expected_text_len);
 
         ZBarcode_Delete(symbol);
     }
@@ -1431,48 +1517,60 @@ static void test_scale(const testCtx *const p_ctx) {
         } else {
             text = data[i].data;
         }
-        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/, -1 /*option_1*/, data[i].option_2, -1, data[i].output_options, text, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/,
+                                    -1 /*option_1*/, data[i].option_2, -1, data[i].output_options,
+                                    text, -1, debug);
 
         ret = ZBarcode_Encode(symbol, TCU(text), length);
         assert_nonzero(ret < ZINT_ERROR, "i:%d ZBarcode_Encode(%s) ret %d >= ZINT_ERROR (%s)\n",
-                    i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
+                        i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
 
         ret = ZBarcode_Buffer(symbol, 0);
         assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Buffer(%s) ret %d != %d (%s)\n",
-                    i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret_raster, symbol->errtxt);
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret_raster, symbol->errtxt);
         assert_nonnull(symbol->bitmap, "i:%d (%s) symbol->bitmap NULL\n", i, testUtilBarcodeName(data[i].symbology));
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
         assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
         assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
         assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
         assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_bitmap_width);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                        data[i].expected_bitmap_width);
         assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_bitmap_height);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                        data[i].expected_bitmap_height);
 
         ret = ZBarcode_Print(symbol, 0);
         assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Print(%s) ret %d != %d (%s)\n",
-                    i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret_raster, symbol->errtxt);
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret_raster, symbol->errtxt);
         assert_zero(testUtilRemove(symbol->outfile), "i:%d testUtilRemove(%s) != 0\n", i, symbol->outfile);
 
-        assert_nonzero(symbol->bitmap_height >= data[i].expected_set_rows, "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
-        assert_nonzero(data[i].expected_set_rows > data[i].expected_set_row, "i:%d (%s) expected_set_rows %d <= expected_set_row %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows, data[i].expected_set_row);
+        assert_nonzero(symbol->bitmap_height >= data[i].expected_set_rows,
+                        "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
+        assert_nonzero(data[i].expected_set_rows > data[i].expected_set_row,
+                        "i:%d (%s) expected_set_rows %d <= expected_set_row %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows,
+                        data[i].expected_set_row);
         for (row = data[i].expected_set_row; row < data[i].expected_set_rows; row++) {
             int bits_set = 0;
-            for (column = data[i].expected_set_col; column < data[i].expected_set_col + data[i].expected_set_len; column++) {
+            for (column = data[i].expected_set_col;
+                    column < data[i].expected_set_col + data[i].expected_set_len; column++) {
                 if (is_row_column_black(symbol, row, column)) {
                     bits_set++;
                 }
             }
-            assert_equal(bits_set, data[i].expected_set_len, "i:%d (%s) row %d,%d bits_set %d != expected_set_len %d\n",
-                        i, testUtilBarcodeName(data[i].symbology), row, data[i].expected_set_col, bits_set, data[i].expected_set_len);
+            assert_equal(bits_set, data[i].expected_set_len,
+                            "i:%d (%s) row %d,%d bits_set %d != expected_set_len %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), row, data[i].expected_set_col, bits_set,
+                            data[i].expected_set_len);
         }
         ZBarcode_Delete(symbol);
     }
@@ -1560,7 +1658,9 @@ static void test_guard_descent(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/, -1 /*option_1*/, -1, -1, -1 /*output_options*/, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/,
+                                    -1 /*option_1*/, -1, -1, -1 /*output_options*/,
+                                    data[i].data, -1, debug);
         if (data[i].guard_descent != -1.0f) {
             symbol->guard_descent = data[i].guard_descent;
         }
@@ -1569,34 +1669,50 @@ static void test_guard_descent(const testCtx *const p_ctx) {
         assert_zero(ret, "i:%d ZBarcode_Encode(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
 
         ret = ZBarcode_Buffer(symbol, 0);
-        assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Buffer(%d) ret %d != %d (%s)\n", i, data[i].symbology, ret, data[i].ret_raster, symbol->errtxt);
+        assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Buffer(%d) ret %d != %d (%s)\n",
+                        i, data[i].symbology, ret, data[i].ret_raster, symbol->errtxt);
         assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, data[i].symbology);
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
-        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n", i, data[i].symbology, symbol->height, data[i].expected_height);
-        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n", i, data[i].symbology, symbol->rows, data[i].expected_rows);
-        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n", i, data[i].symbology, symbol->width, data[i].expected_width);
-        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n", i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%d) symbol->bitmap_height %d != %d\n", i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
+        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n",
+                        i, data[i].symbology, symbol->height, data[i].expected_height);
+        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n",
+                        i, data[i].symbology, symbol->rows, data[i].expected_rows);
+        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n",
+                        i, data[i].symbology, symbol->width, data[i].expected_width);
+        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%d) symbol->bitmap_height %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
 
         ret = ZBarcode_Print(symbol, 0);
-        assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Print(%d) ret %d != %d (%s)\n", i, data[i].symbology, ret, data[i].ret_raster, symbol->errtxt);
+        assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Print(%d) ret %d != %d (%s)\n",
+                        i, data[i].symbology, ret, data[i].ret_raster, symbol->errtxt);
         assert_zero(testUtilRemove(symbol->outfile), "i:%d testUtilRemove(%s) != 0\n", i, symbol->outfile);
 
-        assert_nonzero(symbol->bitmap_height >= data[i].expected_set_rows, "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
-        assert_nonzero(data[i].expected_set_rows > data[i].expected_set_row, "i:%d (%s) expected_set_rows %d < expected_set_row %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows, data[i].expected_set_row);
+        assert_nonzero(symbol->bitmap_height >= data[i].expected_set_rows,
+                        "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
+        assert_nonzero(data[i].expected_set_rows > data[i].expected_set_row,
+                        "i:%d (%s) expected_set_rows %d < expected_set_row %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows,
+                        data[i].expected_set_row);
         for (row = data[i].expected_set_row; row < data[i].expected_set_rows; row++) {
             int bits_set = 0;
-            for (column = data[i].expected_set_col; column < data[i].expected_set_col + data[i].expected_set_len; column++) {
+            for (column = data[i].expected_set_col;
+                    column < data[i].expected_set_col + data[i].expected_set_len; column++) {
                 if (is_row_column_black(symbol, row, column)) {
                     bits_set++;
                 }
             }
             if (data[i].expected_set) {
-                assert_equal(bits_set, data[i].expected_set_len, "i:%d (%d) row %d bits_set %d != expected_set_len %d\n", i, data[i].symbology, row, bits_set, data[i].expected_set_len);
+                assert_equal(bits_set, data[i].expected_set_len,
+                                "i:%d (%d) row %d bits_set %d != expected_set_len %d\n",
+                                i, data[i].symbology, row, bits_set, data[i].expected_set_len);
             } else {
                 assert_zero(bits_set, "i:%d (%d) row %d bits_set %d != 0\n", i, data[i].symbology, row, bits_set);
             }
@@ -1987,7 +2103,9 @@ static void test_quiet_zones(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/, data[i].option_1, data[i].option_2, -1, data[i].output_options, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/,
+                                    data[i].option_1, data[i].option_2, -1, data[i].output_options,
+                                    data[i].data, -1, debug);
         if (data[i].show_hrt != -1) {
             symbol->show_hrt = data[i].show_hrt;
         }
@@ -1995,7 +2113,8 @@ static void test_quiet_zones(const testCtx *const p_ctx) {
         if (z_is_composite(symbol->symbology)) {
             text = *(data[i].composite) ? data[i].composite : composite;
             length = (int) strlen(text);
-            assert_nonzero(strlen(data[i].data) < 128, "i:%d linear data length %d >= 128\n", i, (int) strlen(data[i].data));
+            assert_nonzero(strlen(data[i].data) < 128, "i:%d linear data length %d >= 128\n",
+                            i, (int) strlen(data[i].data));
             strcpy(symbol->primary, data[i].data);
         } else {
             text = data[i].data;
@@ -2006,46 +2125,54 @@ static void test_quiet_zones(const testCtx *const p_ctx) {
 
         ret = ZBarcode_Buffer(symbol, 0);
         assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Buffer(%d) ret %d != %d (%s)\n",
-            i, data[i].symbology, ret, data[i].ret_raster, symbol->errtxt);
+                        i, data[i].symbology, ret, data[i].ret_raster, symbol->errtxt);
         assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, data[i].symbology);
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
         assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
-            i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
         assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
-            i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
         assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
-            i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
         assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
-            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_bitmap_width);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n",
-            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_bitmap_height);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                        data[i].expected_bitmap_width);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                        data[i].expected_bitmap_height);
 
         ret = ZBarcode_Print(symbol, 0);
         assert_equal(ret, data[i].ret_raster, "i:%d ZBarcode_Print(%s) ret %d != %d (%s)\n",
-            i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret_raster, symbol->errtxt);
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret_raster, symbol->errtxt);
         assert_zero(testUtilRemove(symbol->outfile), "i:%d testUtilRemove(%s) != 0\n", i, symbol->outfile);
 
         assert_nonzero(symbol->bitmap_height >= data[i].expected_set_rows,
-            "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
-            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
+                        "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
         assert_nonzero(data[i].expected_set_rows > data[i].expected_set_row,
-            "i:%d (%s) expected_set_rows %d < expected_set_row %d\n",
-            i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows, data[i].expected_set_row);
+                        "i:%d (%s) expected_set_rows %d < expected_set_row %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows,
+                        data[i].expected_set_row);
         for (row = data[i].expected_set_row; row < data[i].expected_set_rows; row++) {
             int bits_set = 0;
-            for (column = data[i].expected_set_col; column < data[i].expected_set_col + data[i].expected_set_len; column++) {
+            for (column = data[i].expected_set_col;
+                    column < data[i].expected_set_col + data[i].expected_set_len; column++) {
                 if (is_row_column_black(symbol, row, column)) {
                     bits_set++;
                 }
             }
             if (data[i].expected_set) {
-                assert_equal(bits_set, data[i].expected_set_len, "i:%d (%s) row %d bits_set %d != expected_set_len %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), row, bits_set, data[i].expected_set_len);
+                assert_equal(bits_set, data[i].expected_set_len,
+                                "i:%d (%s) row %d bits_set %d != expected_set_len %d\n",
+                                i, testUtilBarcodeName(data[i].symbology), row, bits_set, data[i].expected_set_len);
             } else {
                 assert_zero(bits_set, "i:%d (%s) row %d bits_set %d != 0\n",
-                    i, testUtilBarcodeName(data[i].symbology), row, bits_set);
+                            i, testUtilBarcodeName(data[i].symbology), row, bits_set);
             }
         }
         ZBarcode_Delete(symbol);
@@ -2171,48 +2298,124 @@ static void test_text_gap(const testCtx *const p_ctx) {
         } else {
             text = data[i].data;
         }
-        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/, -1 /*option_1*/, data[i].option_2, -1, data[i].output_options, text, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/, -1 /*option_1*/,
+                                    data[i].option_2, -1, data[i].output_options,
+                                    text, -1, debug);
 
         ret = ZBarcode_Encode(symbol, TCU(text), length);
         assert_zero(ret, "i:%d ZBarcode_Encode(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
 
         ret = ZBarcode_Buffer(symbol, 0);
-        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Buffer(%d) ret %d != %d (%s)\n", i, data[i].symbology, ret, data[i].ret, symbol->errtxt);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Buffer(%d) ret %d != %d (%s)\n",
+                        i, data[i].symbology, ret, data[i].ret, symbol->errtxt);
         assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, data[i].symbology);
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
-        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n", i, data[i].symbology, symbol->height, data[i].expected_height);
-        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n", i, data[i].symbology, symbol->rows, data[i].expected_rows);
-        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n", i, data[i].symbology, symbol->width, data[i].expected_width);
-        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n", i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%d) symbol->bitmap_height %d != %d\n", i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
+        assert_equal(symbol->height, data[i].expected_height, "i:%d (%d) symbol->height %.8g != %.8g\n",
+                        i, data[i].symbology, symbol->height, data[i].expected_height);
+        assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%d) symbol->rows %d != %d\n",
+                        i, data[i].symbology, symbol->rows, data[i].expected_rows);
+        assert_equal(symbol->width, data[i].expected_width, "i:%d (%d) symbol->width %d != %d\n",
+                        i, data[i].symbology, symbol->width, data[i].expected_width);
+        assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%d) symbol->bitmap_width %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_width, data[i].expected_bitmap_width);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%d) symbol->bitmap_height %d != %d\n",
+                        i, data[i].symbology, symbol->bitmap_height, data[i].expected_bitmap_height);
 
         ret = ZBarcode_Print(symbol, 0);
-        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Print(%d) ret %d != %d (%s)\n", i, data[i].symbology, ret, data[i].ret, symbol->errtxt);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Print(%d) ret %d != %d (%s)\n",
+                        i, data[i].symbology, ret, data[i].ret, symbol->errtxt);
         assert_zero(testUtilRemove(symbol->outfile), "i:%d testUtilRemove(%s) != 0\n", i, symbol->outfile);
 
-        assert_nonzero(symbol->bitmap_height >= data[i].expected_set_rows, "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
-        assert_nonzero(data[i].expected_set_rows > data[i].expected_set_row, "i:%d (%s) expected_set_rows %d < expected_set_row %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows, data[i].expected_set_row);
+        assert_nonzero(symbol->bitmap_height >= data[i].expected_set_rows,
+                        "i:%d (%s) symbol->bitmap_height %d < expected_set_rows %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_set_rows);
+        assert_nonzero(data[i].expected_set_rows > data[i].expected_set_row,
+                        "i:%d (%s) expected_set_rows %d < expected_set_row %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), data[i].expected_set_rows,
+                        data[i].expected_set_row);
         assert_nonzero(symbol->bitmap_width >= data[i].expected_set_col + data[i].expected_set_len,
-                    "i:%d (%s) symbol->bitmap_width %d < expected_set_col %d + expected_set_len %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_set_col, data[i].expected_set_len);
+                        "i:%d (%s) symbol->bitmap_width %d < expected_set_col %d + expected_set_len %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_set_col,
+                        data[i].expected_set_len);
         for (row = data[i].expected_set_row; row < data[i].expected_set_rows; row++) {
             int bits_set = 0;
-            for (column = data[i].expected_set_col; column < data[i].expected_set_col + data[i].expected_set_len; column++) {
+            for (column = data[i].expected_set_col;
+                    column < data[i].expected_set_col + data[i].expected_set_len; column++) {
                 if (is_row_column_black(symbol, row, column)) {
                     bits_set++;
                 }
             }
             if (data[i].expected_set) {
-                assert_equal(bits_set, data[i].expected_set_len, "i:%d (%s) row %d,%d bits_set %d != expected_set_len %d\n",
-                            i, testUtilBarcodeName(data[i].symbology), row, data[i].expected_set_col, bits_set, data[i].expected_set_len);
+                assert_equal(bits_set, data[i].expected_set_len,
+                                "i:%d (%s) row %d,%d bits_set %d != expected_set_len %d\n",
+                                i, testUtilBarcodeName(data[i].symbology), row, data[i].expected_set_col, bits_set,
+                                data[i].expected_set_len);
             } else {
                 assert_zero(bits_set, "i:%d (%d) row %d bits_set %d != 0\n", i, data[i].symbology, row, bits_set);
             }
         }
+        ZBarcode_Delete(symbol);
+    }
+
+    testFinish();
+}
+
+/* Rounding differences between text position and space reserved for text could lead to text being drawn one
+   row past the end of the bitmap for some `scale`/`text_gap` combinations (heap buffer overflow) */
+static void test_text_gap_overflow(const testCtx *const p_ctx) {
+    int debug = p_ctx->debug;
+
+    struct item {
+        int symbology;
+        float scale;
+        float text_gap;
+        float guard_descent;
+        const char *data;
+    };
+    /* s/\/\*[ 0-9]*\*\//\=printf("\/\*%3d*\/", line(".") - line("'<")): */
+    static const struct item data[] = {
+        /*  0*/ { BARCODE_CODE128, 25, -1.06f, -1, "gjpqy_|" },
+        /*  1*/ { BARCODE_CODE128, 12.5f, -2.12f, -1, "gjpqy_|" },
+        /*  2*/ { BARCODE_CODE128, 15, -2.1f, -1, "gjpqy_|" },
+        /*  3*/ { BARCODE_CODE128, 22.5f, -2.6f, -1, "gjpqy_|" },
+        /*  4*/ { BARCODE_CODE128, 30, -1.05f, -1, "gjpqy_|" },
+        /*  5*/ { BARCODE_EANX, 12.5f, -2.12f, 0, "123456789012" },
+        /*  6*/ { BARCODE_EAN8, 15, -2.1f, 0, "1234567" },
+    };
+    const int data_size = ARRAY_SIZE(data);
+    int i, length, ret;
+    struct zint_symbol *symbol = NULL;
+
+    testStartSymbol(p_ctx->func_name, &symbol);
+
+    for (i = 0; i < data_size; i++) {
+
+        if (testContinue(p_ctx, i)) continue;
+
+        symbol = ZBarcode_Create();
+        assert_nonnull(symbol, "Symbol not created\n");
+
+        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/,
+                                    -1 /*option_1*/, -1 /*option_2*/, -1 /*option_3*/, -1 /*output_options*/,
+                                    data[i].data, -1, debug);
+        symbol->scale = data[i].scale;
+        symbol->text_gap = data[i].text_gap;
+        if (data[i].guard_descent != -1) {
+            symbol->guard_descent = data[i].guard_descent;
+        }
+
+        ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
+        assert_zero(ret, "i:%d ZBarcode_Encode(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
+
+        ret = ZBarcode_Buffer(symbol, 0);
+        assert_zero(ret, "i:%d ZBarcode_Buffer(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
+        assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, data[i].symbology);
+
         ZBarcode_Delete(symbol);
     }
 
@@ -2350,7 +2553,9 @@ static void test_buffer_plot(const testCtx *const p_ctx) {
         symbol = ZBarcode_Create();
         assert_nonnull(symbol, "Symbol not created\n");
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/, data[i].option_1, data[i].option_2, -1, data[i].output_options, data[i].data, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/,
+                                    data[i].option_1, data[i].option_2, -1, data[i].output_options,
+                                    data[i].data, -1, debug);
         if (data[i].whitespace_width != -1) {
             symbol->whitespace_width = data[i].whitespace_width;
         }
@@ -2368,40 +2573,56 @@ static void test_buffer_plot(const testCtx *const p_ctx) {
         symbol->scale = 0.5f;
 
         ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
-        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode(%s) ret %d != %d (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode(%s) ret %d != %d (%s)\n",
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
 
         ret = ZBarcode_Buffer(symbol, 0);
-        assert_zero(ret, "i:%d ZBarcode_Buffer(%s) ret %d != 0 (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
-        assert_nonnull(symbol->bitmap, "i:%d ZBarcode_Buffer(%s) bitmap NULL\n", i, testUtilBarcodeName(data[i].symbology));
+        assert_zero(ret, "i:%d ZBarcode_Buffer(%s) ret %d != 0 (%s)\n",
+                        i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
+        assert_nonnull(symbol->bitmap, "i:%d ZBarcode_Buffer(%s) bitmap NULL\n",
+                        i, testUtilBarcodeName(data[i].symbology));
 
-        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) {
+            testUtilBitmapPrint(symbol, NULL, NULL); /* ZINT_DEBUG_TEST_PRINT 16 */
+        }
 
         if (p_ctx->generate) {
             printf("        /*%3d*/ { %s, %d, %d, %d, %s, %g, \"%s\", \"%s\", \"%s\", %s, %g, %d, %d, %d, %d,\n",
-                    i, testUtilBarcodeName(data[i].symbology), data[i].option_1, data[i].option_2, data[i].whitespace_width, testUtilOutputOptionsName(data[i].output_options),
+                    i, testUtilBarcodeName(data[i].symbology), data[i].option_1, data[i].option_2,
+                    data[i].whitespace_width, testUtilOutputOptionsName(data[i].output_options),
                     data[i].height, data[i].fgcolour, data[i].bgcolour, data[i].data, testUtilErrorName(data[i].ret),
                     symbol->height, symbol->rows, symbol->width, symbol->bitmap_width, symbol->bitmap_height);
             testUtilBitmapPrint(symbol, "                    ", "\n");
             printf("                },\n");
         } else {
-            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %g != %g\n", i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
-            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
-            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
-            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_bitmap_width);
-            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_bitmap_height);
+            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %g != %g\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width,
+                            "i:%d (%s) symbol->bitmap_width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                            data[i].expected_bitmap_width);
+            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                            "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                            data[i].expected_bitmap_height);
 
             ret = testUtilBitmapCmp(symbol, data[i].expected_bitmap, &row, &column);
-            assert_zero(ret, "i:%d (%s) testUtilBitmapCmp ret %d != 0 column %d row %d (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, column, row, data[i].data);
+            assert_zero(ret, "i:%d (%s) testUtilBitmapCmp ret %d != 0 column %d row %d (%s)\n",
+                        i, testUtilBarcodeName(data[i].symbology), ret, column, row, data[i].data);
 
             fg_len = (int) strlen(data[i].fgcolour);
             bg_len = (int) strlen(data[i].bgcolour);
             if (fg_len > 6 || bg_len > 6) {
-                assert_nonnull(symbol->alphamap, "i:%d ZBarcode_Buffer(%s) alphamap NULL\n", i, testUtilBarcodeName(data[i].symbology));
+                assert_nonnull(symbol->alphamap, "i:%d ZBarcode_Buffer(%s) alphamap NULL\n",
+                                i, testUtilBarcodeName(data[i].symbology));
                 /* TODO: check alphamap */
             } else {
-                assert_null(symbol->alphamap, "i:%d ZBarcode_Buffer(%s) alphamap not NULL\n", i, testUtilBarcodeName(data[i].symbology));
+                assert_null(symbol->alphamap, "i:%d ZBarcode_Buffer(%s) alphamap not NULL\n",
+                                i, testUtilBarcodeName(data[i].symbology));
             }
         }
 
@@ -3126,11 +3347,14 @@ static void test_height(const testCtx *const p_ctx) {
         length = (int) strlen(text);
 
         ret = ZBarcode_Encode(symbol, TCU(text), length);
-        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode(%s) ret %d != %d (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode(%s) ret %d != %d (%s)\n",
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
 
         ret = ZBarcode_Buffer(symbol, 0);
-        assert_zero(ret, "i:%d ZBarcode_Buffer(%s) ret %d != 0 (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
-        assert_nonnull(symbol->bitmap, "i:%d ZBarcode_Buffer(%s) bitmap NULL\n", i, testUtilBarcodeName(data[i].symbology));
+        assert_zero(ret, "i:%d ZBarcode_Buffer(%s) ret %d != 0 (%s)\n", i,
+                    testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
+        assert_nonnull(symbol->bitmap, "i:%d ZBarcode_Buffer(%s) bitmap NULL\n",
+                        i, testUtilBarcodeName(data[i].symbology));
 
         if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL);
 
@@ -3138,17 +3362,25 @@ static void test_height(const testCtx *const p_ctx) {
             printf("        /*%3d*/ { %s, %s, %.5g, \"%s\", \"%s\", %s, %.8g, %d, %d, %d, %d, \"%s\", \"%s\" },\n",
                     i, testUtilBarcodeName(data[i].symbology), testUtilOutputOptionsName(data[i].output_options),
                     data[i].height, data[i].data, data[i].composite, testUtilErrorName(data[i].ret),
-                    symbol->height, symbol->rows, symbol->width, symbol->bitmap_width, symbol->bitmap_height, symbol->errtxt, data[i].comment);
+                    symbol->height, symbol->rows, symbol->width, symbol->bitmap_width, symbol->bitmap_height,
+                    symbol->errtxt, data[i].comment);
         } else {
             assert_zero(strcmp(symbol->errtxt, data[i].expected_errtxt), "i:%d strcmp(%s, %s) != 0\n",
                         i, symbol->errtxt, data[i].expected_errtxt);
-            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n", i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
-            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
-            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
-            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
-                i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_bitmap_width);
-            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n",
-                i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_bitmap_height);
+            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width,
+                            "i:%d (%s) symbol->bitmap_width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                            data[i].expected_bitmap_width);
+            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                            "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                            data[i].expected_bitmap_height);
         }
 
         ZBarcode_Delete(symbol);
@@ -3292,31 +3524,193 @@ static void test_height_per_row(const testCtx *const p_ctx) {
         } else {
             text = data[i].data;
         }
-        length = testUtilSetSymbol(symbol, data[i].symbology, data[i].input_mode, -1 /*eci*/, data[i].option_1, data[i].option_2, data[i].option_3, -1 /*output_options*/, text, -1, debug);
+        length = testUtilSetSymbol(symbol, data[i].symbology, data[i].input_mode, -1 /*eci*/,
+                                    data[i].option_1, data[i].option_2, data[i].option_3, -1 /*output_options*/,
+                                    text, -1, debug);
 
         ret = ZBarcode_Encode(symbol, TCU(text), length);
-        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode(%s) ret %d != %d (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode(%s) ret %d != %d (%s)\n",
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
 
         ret = ZBarcode_Buffer(symbol, 0);
-        assert_zero(ret, "i:%d ZBarcode_Buffer(%s) ret %d != 0 (%s)\n", i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
-        assert_nonnull(symbol->bitmap, "i:%d ZBarcode_Buffer(%s) bitmap NULL\n", i, testUtilBarcodeName(data[i].symbology));
+        assert_zero(ret, "i:%d ZBarcode_Buffer(%s) ret %d != 0 (%s)\n",
+                    i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
+        assert_nonnull(symbol->bitmap, "i:%d ZBarcode_Buffer(%s) bitmap NULL\n",
+                        i, testUtilBarcodeName(data[i].symbology));
 
         if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL);
 
         if (p_ctx->generate) {
-            printf("        /*%3d*/ { %s, %s, %d, %d, %d, %.5g, %.5g, \"%s\", \"%s\", %s, %.8g, %d, %d, %d, %d, \"%s\" },\n",
+            printf("        /*%3d*/ { %s, %s, %d, %d, %d, %.5g, %.5g, \"%s\", \"%s\", %s, %.8g, %d, %d, %d, %d,"
+                    " \"%s\" },\n",
                     i, testUtilBarcodeName(data[i].symbology), testUtilInputModeName(data[i].input_mode),
                     data[i].option_1, data[i].option_2, data[i].option_3, data[i].height, data[i].scale,
                     data[i].data, data[i].composite, testUtilErrorName(data[i].ret),
-                    symbol->height, symbol->rows, symbol->width, symbol->bitmap_width, symbol->bitmap_height, data[i].comment);
+                    symbol->height, symbol->rows, symbol->width, symbol->bitmap_width, symbol->bitmap_height,
+                    data[i].comment);
         } else {
-            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n", i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
-            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
-            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n", i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
-            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
-                i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_bitmap_width);
-            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n",
-                i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_bitmap_height);
+            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width,
+                            "i:%d (%s) symbol->bitmap_width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                            data[i].expected_bitmap_width);
+            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                            "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                            data[i].expected_bitmap_height);
+        }
+
+        ZBarcode_Delete(symbol);
+    }
+
+    testFinish();
+}
+
+static void test_dotty(const testCtx *const p_ctx) {
+    int debug = p_ctx->debug;
+
+    struct item {
+        int symbology;
+        float scale;
+        float dot_size;
+        const char *data;
+        int ret;
+
+        float expected_height;
+        int expected_rows;
+        int expected_width;
+        int expected_bitmap_width;
+        int expected_bitmap_height;
+
+        const char *comment;
+    };
+    /* s/\/\*[ 0-9]*\*\//\=printf("\/\*%3d*\/", line(".") - line("'<")): */
+    static const struct item data[] = {
+        /*  0*/ { BARCODE_DOTCODE, 1, 1, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  1*/ { BARCODE_DOTCODE, 1, 1.1, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  2*/ { BARCODE_DOTCODE, 1, 1.2, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  3*/ { BARCODE_DOTCODE, 1, 1.3, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  4*/ { BARCODE_DOTCODE, 1, 1.4, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  5*/ { BARCODE_DOTCODE, 1, 1.5, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  6*/ { BARCODE_DOTCODE, 1, 1.6, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  7*/ { BARCODE_DOTCODE, 1, 1.8, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  8*/ { BARCODE_DOTCODE, 1, 1.9, "1", 0, 9, 9, 14, 29, 19, "" },
+        /*  9*/ { BARCODE_DOTCODE, 1, 2, "1", 0, 9, 9, 14, 31, 21, "" },
+        /* 10*/ { BARCODE_DOTCODE, 1.5, 1, "1", 0, 9, 9, 14, 42, 27, "" },
+        /* 11*/ { BARCODE_DOTCODE, 1.5, 1.1, "1", 0, 9, 9, 14, 42, 27, "" },
+        /* 12*/ { BARCODE_DOTCODE, 1.5, 1.2, "1", 0, 9, 9, 14, 42, 27, "" },
+        /* 13*/ { BARCODE_DOTCODE, 1.5, 1.3, "1", 0, 9, 9, 14, 42, 27, "" },
+        /* 14*/ { BARCODE_DOTCODE, 1.5, 1.4, "1", 0, 9, 9, 14, 44, 29, "" },
+        /* 15*/ { BARCODE_DOTCODE, 1.5, 1.5, "1", 0, 9, 9, 14, 44, 29, "" },
+        /* 16*/ { BARCODE_DOTCODE, 1.5, 1.6, "1", 0, 9, 9, 14, 44, 29, "" },
+        /* 17*/ { BARCODE_DOTCODE, 1.5, 1.8, "1", 0, 9, 9, 14, 44, 29, "" },
+        /* 18*/ { BARCODE_DOTCODE, 1.5, 1.9, "1", 0, 9, 9, 14, 44, 29, "" },
+        /* 19*/ { BARCODE_DOTCODE, 1.5, 2, "1", 0, 9, 9, 14, 46, 31, "" },
+        /* 20*/ { BARCODE_DOTCODE, 2, 1, "1", 0, 9, 9, 14, 57, 37, "" },
+        /* 21*/ { BARCODE_DOTCODE, 2, 1.1, "1", 0, 9, 9, 14, 57, 37, "" },
+        /* 22*/ { BARCODE_DOTCODE, 2, 1.2, "1", 0, 9, 9, 14, 57, 37, "" },
+        /* 23*/ { BARCODE_DOTCODE, 2, 1.3, "1", 0, 9, 9, 14, 57, 37, "" },
+        /* 24*/ { BARCODE_DOTCODE, 2, 1.4, "1", 0, 9, 9, 14, 57, 37, "" },
+        /* 25*/ { BARCODE_DOTCODE, 2, 1.5, "1", 0, 9, 9, 14, 59, 39, "" },
+        /* 26*/ { BARCODE_DOTCODE, 2, 1.6, "1", 0, 9, 9, 14, 59, 39, "" },
+        /* 27*/ { BARCODE_DOTCODE, 2, 1.8, "1", 0, 9, 9, 14, 59, 39, "" },
+        /* 28*/ { BARCODE_DOTCODE, 2, 1.9, "1", 0, 9, 9, 14, 59, 39, "" },
+        /* 29*/ { BARCODE_DOTCODE, 2, 2, "1", 0, 9, 9, 14, 61, 41, "" },
+        /* 30*/ { BARCODE_DOTCODE, 2.5, 1, "1", 0, 9, 9, 14, 70, 45, "" },
+        /* 31*/ { BARCODE_DOTCODE, 2.5, 1.1, "1", 0, 9, 9, 14, 70, 45, "" },
+        /* 32*/ { BARCODE_DOTCODE, 2.5, 1.2, "1", 0, 9, 9, 14, 72, 47, "" },
+        /* 33*/ { BARCODE_DOTCODE, 2.5, 1.3, "1", 0, 9, 9, 14, 72, 47, "" },
+        /* 34*/ { BARCODE_DOTCODE, 2.5, 1.4, "1", 0, 9, 9, 14, 72, 47, "" },
+        /* 35*/ { BARCODE_DOTCODE, 2.5, 1.5, "1", 0, 9, 9, 14, 72, 47, "" },
+        /* 36*/ { BARCODE_DOTCODE, 2.5, 1.6, "1", 0, 9, 9, 14, 74, 49, "" },
+        /* 37*/ { BARCODE_DOTCODE, 2.5, 1.8, "1", 0, 9, 9, 14, 74, 49, "" },
+        /* 38*/ { BARCODE_DOTCODE, 2.5, 1.9, "1", 0, 9, 9, 14, 74, 49, "" },
+        /* 39*/ { BARCODE_DOTCODE, 2.5, 2, "1", 0, 9, 9, 14, 76, 51, "" },
+        /* 40*/ { BARCODE_DOTCODE, 3, 1, "1", 0, 9, 9, 14, 85, 55, "" },
+        /* 41*/ { BARCODE_DOTCODE, 3, 1.1, "1", 0, 9, 9, 14, 85, 55, "" },
+        /* 42*/ { BARCODE_DOTCODE, 3, 1.2, "1", 0, 9, 9, 14, 85, 55, "" },
+        /* 43*/ { BARCODE_DOTCODE, 3, 1.3, "1", 0, 9, 9, 14, 85, 55, "" },
+        /* 44*/ { BARCODE_DOTCODE, 3, 1.4, "1", 0, 9, 9, 14, 87, 57, "" },
+        /* 45*/ { BARCODE_DOTCODE, 3, 1.5, "1", 0, 9, 9, 14, 87, 57, "" },
+        /* 46*/ { BARCODE_DOTCODE, 3, 1.6, "1", 0, 9, 9, 14, 87, 57, "" },
+        /* 47*/ { BARCODE_DOTCODE, 3, 1.8, "1", 0, 9, 9, 14, 89, 59, "" },
+        /* 48*/ { BARCODE_DOTCODE, 3, 1.9, "1", 0, 9, 9, 14, 89, 59, "" },
+        /* 49*/ { BARCODE_DOTCODE, 3, 2, "1", 0, 9, 9, 14, 91, 61, "" },
+        /* 50*/ { BARCODE_DOTCODE, 3.5, 1, "1", 0, 9, 9, 14, 98, 63, "" },
+    };
+    const int data_size = ARRAY_SIZE(data);
+    int i, length, ret;
+    struct zint_symbol *symbol = NULL;
+
+    testStartSymbol(p_ctx->func_name, &symbol);
+
+    for (i = 0; i < data_size; i++) {
+        int j;
+
+        if (testContinue(p_ctx, i)) continue;
+
+        symbol = ZBarcode_Create();
+        assert_nonnull(symbol, "Symbol not created\n");
+
+        if (data[i].scale != -1) {
+            symbol->scale = data[i].scale;
+        }
+        if (data[i].dot_size != -1) {
+            symbol->dot_size = data[i].dot_size;
+        }
+        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/,
+                                    -1 /*option_1*/, -1, -1, OUT_BUFFER_INTERMEDIATE /*output_options*/,
+                                    data[i].data, -1, debug);
+
+        ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
+        assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode(%s) ret %d != %d (%s)\n",
+                        i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
+
+        ret = ZBarcode_Buffer(symbol, 0);
+        assert_zero(ret, "i:%d ZBarcode_Buffer(%s) ret %d != 0 (%s)\n",
+                    i, testUtilBarcodeName(data[i].symbology), ret, symbol->errtxt);
+        assert_nonnull(symbol->bitmap, "i:%d ZBarcode_Buffer(%s) bitmap NULL\n",
+                        i, testUtilBarcodeName(data[i].symbology));
+
+        if (p_ctx->index != -1 && (debug & ZINT_DEBUG_TEST_PRINT)) testUtilBitmapPrint(symbol, NULL, NULL);
+
+        if (p_ctx->generate) {
+            printf("        /*%3d*/ { %s, %.5g, %.5g, \"%s\", %s, %.8g, %d, %d, %d, %d,"
+                    " \"%s\" },\n",
+                    i, testUtilBarcodeName(data[i].symbology),
+                    data[i].scale, data[i].dot_size,
+                    data[i].data, testUtilErrorName(data[i].ret),
+                    symbol->height, symbol->rows, symbol->width, symbol->bitmap_width, symbol->bitmap_height,
+                    data[i].comment);
+        } else {
+            assert_equal(symbol->height, data[i].expected_height, "i:%d (%s) symbol->height %.8g != %.8g\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->height, data[i].expected_height);
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d (%s) symbol->rows %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->rows, data[i].expected_rows);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d (%s) symbol->width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->width, data[i].expected_width);
+            assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width,
+                            "i:%d (%s) symbol->bitmap_width %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                            data[i].expected_bitmap_width);
+            assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                            "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                            i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                            data[i].expected_bitmap_height);
+
+            if (data[i].dot_size >= 1.0f) {
+                for (j = 0; j < symbol->bitmap_height; j++) {
+                    if (symbol->bitmap[(j + 1) * symbol->bitmap_width - 1] == '1') {
+                        break;
+                    }
+                }
+                assert_notequal(j, symbol->bitmap_height, "i:%d blank right\n", i);
+            }
         }
 
         ZBarcode_Delete(symbol);
@@ -3388,10 +3782,11 @@ static void test_hrt_content_segs(const testCtx *const p_ctx) {
         }
 
         length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/,
-                    -1 /*option_1*/, data[i].option_2, -1 /*option_3*/, data[i].output_options,
-                    data[i].data, data[i].length, debug);
+                                    -1 /*option_1*/, data[i].option_2, -1 /*option_3*/, data[i].output_options,
+                                    data[i].data, data[i].length, debug);
         expected_length = data[i].expected_length == -1 ? (int) strlen(data[i].expected) : data[i].expected_length;
-        expected_content_length = data[i].expected_content_length == -1 ? (int) strlen(data[i].expected_content) : data[i].expected_content_length;
+        expected_content_length = data[i].expected_content_length == -1
+                                    ? (int) strlen(data[i].expected_content) : data[i].expected_content_length;
 
         ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
         assert_zero(ret, "i:%d ZBarcode_Encode(%s) ret %d != 0 (%s)\n",
@@ -3405,8 +3800,8 @@ static void test_hrt_content_segs(const testCtx *const p_ctx) {
             assert_nonnull(symbol->content_segs, "i:%d content_segs NULL\n", i);
             assert_nonnull(symbol->content_segs[0].source, "i:%d content_segs[0].source NULL\n", i);
             assert_equal(symbol->content_segs[0].length, expected_content_length,
-                        "i:%d content_segs[0].length %d != expected_content_length %d\n",
-                        i, symbol->content_segs[0].length, expected_content_length);
+                            "i:%d content_segs[0].length %d != expected_content_length %d\n",
+                            i, symbol->content_segs[0].length, expected_content_length);
             assert_zero(memcmp(symbol->content_segs[0].source, data[i].expected_content, expected_content_length),
                         "i:%d memcmp(%.*s, %.*s, %d) != 0\n",
                         i, symbol->content_segs[0].length, symbol->content_segs[0].source, expected_content_length,
@@ -3420,10 +3815,13 @@ static void test_hrt_content_segs(const testCtx *const p_ctx) {
                     i, testUtilBarcodeName(data[i].symbology), ret, data[i].ret, symbol->errtxt);
         assert_zero(strcmp(symbol->errtxt, data[i].expected_errtxt), "i:%d strcmp(%s, %s) != 0\n",
                     i, symbol->errtxt, data[i].expected_errtxt);
-        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height, "i:%d (%s) symbol->bitmap_height %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height, data[i].expected_bitmap_height);
+        assert_equal(symbol->bitmap_height, data[i].expected_bitmap_height,
+                        "i:%d (%s) symbol->bitmap_height %d != %d\n",
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_height,
+                        data[i].expected_bitmap_height);
         assert_equal(symbol->bitmap_width, data[i].expected_bitmap_width, "i:%d (%s) symbol->bitmap_width %d != %d\n",
-                    i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width, data[i].expected_bitmap_width);
+                        i, testUtilBarcodeName(data[i].symbology), symbol->bitmap_width,
+                        data[i].expected_bitmap_width);
 
         ZBarcode_Delete(symbol);
     }
@@ -3554,12 +3952,6 @@ static void test_plot_raster(const testCtx *const p_ctx) {
     testFinish();
 }
 
-#include <time.h>
-
-#define TEST_PERF_ITER_MILLES   1
-#define TEST_PERF_ITERATIONS    (TEST_PERF_ITER_MILLES * 1000)
-#define TEST_PERF_TIME(arg)     (((arg) * 1000.0) / CLOCKS_PER_SEC)
-
 /* Not a real test, just performance indicator for scaling */
 static void test_perf_scale(const testCtx *const p_ctx) {
     int debug = p_ctx->debug;
@@ -3588,7 +3980,7 @@ static void test_perf_scale(const testCtx *const p_ctx) {
                     "HIJKLMNOPQRSTUVWXYZ1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ12345678901234567"
                     "890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890abcde"
                     "fghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO",
-                    0, 40, 307, "PDF417 960 chars, text/numeric, 1.3" },
+                    0, 43, 290, "PDF417 960 chars, text/numeric, 1.3" },
         /*  1*/ { BARCODE_POSTNET, -1, -1, BARCODE_QUIET_ZONES, -1, -1, 0, 1.1, "12345", 0, 2, 63, "POSTNET 5 chars, quiet zones, 1.1" },
         /*  2*/ { BARCODE_ITF14, -1, 4, BARCODE_BIND, -1, -1, 61.8, 3.1, "12345", 0, 1, 135, "ITF14 bind 4, height 61.8, 3.1" },
     };
@@ -3596,33 +3988,47 @@ static void test_perf_scale(const testCtx *const p_ctx) {
     int i, length, ret;
     struct zint_symbol *symbol;
 
-    clock_t start;
+    const int iterations = 1000;
+    const int warm_up = 100;
+
     clock_t total_create = 0, total_encode = 0, total_buffer = 0, total_buf_inter = 0, total_print = 0;
-    clock_t diff_create, diff_encode, diff_buffer, diff_buf_inter, diff_print;
+    clock_t *samples_buf = (clock_t *) z_alloca(sizeof(clock_t) * iterations);
     int comment_max = 0;
 
     if (!(debug & ZINT_DEBUG_TEST_PERFORMANCE)) { /* -d 256 */
         return;
     }
 
-    for (i = 0; i < data_size; i++) if ((int) strlen(data[i].comment) > comment_max) comment_max = (int) strlen(data[i].comment);
+    for (i = 0; i < data_size; i++) {
+        if ((int) strlen(data[i].comment) > comment_max) comment_max = (int) strlen(data[i].comment);
+    }
 
-    printf("Iterations %d\n", TEST_PERF_ITERATIONS);
+    printf("Iterations %d\n", iterations);
 
     for (i = 0; i < data_size; i++) {
         int j;
+        clock_t sum_create = 0, sum_encode = 0, sum_buffer = 0, sum_buf_inter = 0, sum_print = 0;
+        clock_t min_buf = 0, median_buf = 0;
+        double cv_buf = 0.0;
 
         if (testContinue(p_ctx, i)) continue;
 
-        diff_create = diff_encode = diff_buffer = diff_buf_inter = diff_print = 0;
+        memset(samples_buf, 0, sizeof(clock_t) * iterations);
 
-        for (j = 0; j < TEST_PERF_ITERATIONS; j++) {
+        for (j = 0; j < warm_up + iterations; j++) {
+            const int not_warming_up = j >= warm_up;
+            clock_t start, diff;
             start = clock();
             symbol = ZBarcode_Create();
-            diff_create += clock() - start;
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_create += diff;
+            }
             assert_nonnull(symbol, "Symbol not created\n");
 
-            length = testUtilSetSymbol(symbol, data[i].symbology, data[i].input_mode, -1 /*eci*/, data[i].option_1, data[i].option_2, -1, data[i].output_options, data[i].data, -1, debug);
+            length = testUtilSetSymbol(symbol, data[i].symbology, data[i].input_mode, -1 /*eci*/,
+                                        data[i].option_1, data[i].option_2, -1, data[i].output_options,
+                                        data[i].data, -1, debug);
             if (data[i].height) {
                 symbol->height = data[i].height;
             }
@@ -3632,102 +4038,230 @@ static void test_perf_scale(const testCtx *const p_ctx) {
 
             start = clock();
             ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
-            diff_encode += clock() - start;
-            assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode ret %d != %d (%s)\n", i, ret, data[i].ret, symbol->errtxt);
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_encode += diff;
+            }
+            assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode ret %d != %d (%s)\n",
+                            i, ret, data[i].ret, symbol->errtxt);
 
-            assert_equal(symbol->rows, data[i].expected_rows, "i:%d symbol->rows %d != %d (%s)\n", i, symbol->rows, data[i].expected_rows, data[i].data);
-            assert_equal(symbol->width, data[i].expected_width, "i:%d symbol->width %d != %d (%s)\n", i, symbol->width, data[i].expected_width, data[i].data);
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d symbol->rows %d != %d (%s)\n",
+                            i, symbol->rows, data[i].expected_rows, data[i].data);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d symbol->width %d != %d (%s)\n",
+                            i, symbol->width, data[i].expected_width, data[i].data);
 
             start = clock();
             ret = ZBarcode_Buffer(symbol, 0 /*rotate_angle*/);
-            diff_buffer += clock() - start;
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_buffer += diff;
+                if (min_buf == 0 || diff < min_buf) {
+                    min_buf = diff;
+                }
+                samples_buf[j - warm_up] = diff;
+            }
             assert_zero(ret, "i:%d ZBarcode_Buffer ret %d != 0 (%s)\n", i, ret, symbol->errtxt);
 
             symbol->output_options |= OUT_BUFFER_INTERMEDIATE;
             start = clock();
             ret = ZBarcode_Buffer(symbol, 0 /*rotate_angle*/);
-            diff_buf_inter += clock() - start;
-            assert_zero(ret, "i:%d ZBarcode_Buffer OUT_BUFFER_INTERMEDIATE ret %d != 0 (%s)\n", i, ret, symbol->errtxt);
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_buf_inter += diff;
+            }
+            assert_zero(ret, "i:%d ZBarcode_Buffer OUT_BUFFER_INTERMEDIATE ret %d != 0 (%s)\n",
+                        i, ret, symbol->errtxt);
             symbol->output_options &= ~OUT_BUFFER_INTERMEDIATE; /* Undo */
 
             start = clock();
             ret = ZBarcode_Print(symbol, 0 /*rotate_angle*/);
-            diff_print += clock() - start;
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_print += diff;
+            }
             assert_zero(ret, "i:%d ZBarcode_Print ret %d != 0 (%s)\n", i, ret, symbol->errtxt);
             assert_zero(testUtilRemove(symbol->outfile), "i:%d testUtilRemove(%s) != 0\n", i, symbol->outfile);
 
             ZBarcode_Delete(symbol);
         }
 
-        printf("%*s: encode % 8gms, buffer % 8gms, buf_inter % 8gms, print % 8gms, create % 8gms\n", comment_max, data[i].comment,
-                TEST_PERF_TIME(diff_encode), TEST_PERF_TIME(diff_buffer), TEST_PERF_TIME(diff_buf_inter), TEST_PERF_TIME(diff_print), TEST_PERF_TIME(diff_create));
+        testUtilPerfSamplesSort(samples_buf, data_size);
+        median_buf = testUtilPerfSamplesMedian(samples_buf, data_size);
+        cv_buf = testUtilPerfCV(samples_buf, data_size, median_buf);
 
-        total_create += diff_create;
-        total_encode += diff_encode;
-        total_buffer += diff_buffer;
-        total_buf_inter += diff_buf_inter;
-        total_print += diff_print;
+        printf("%*s: encode % 8gms; buffer % 8gms,% 8g,% 8g %c; buf_inter % 8gms; print % 8gms; create % 8gms\n",
+                comment_max, data[i].comment,
+                TEST_PERF_TIME(sum_encode),
+                TEST_PERF_TIME(sum_buffer), TEST_PERF_TIME(min_buf), TEST_PERF_TIME(median_buf),
+                testUtilPerfReliability(cv_buf)[0],
+                TEST_PERF_TIME(sum_buf_inter),
+                TEST_PERF_TIME(sum_print), TEST_PERF_TIME(sum_create));
+
+        total_create += sum_create;
+        total_encode += sum_encode;
+        total_buffer += sum_buffer;
+        total_buf_inter += sum_buf_inter;
+        total_print += sum_print;
     }
     if (p_ctx->index == -1) {
-        printf("%*s: encode % 8gms, buffer % 8gms, buf_inter % 8gms, print % 8gms, create % 8gms\n", comment_max, "totals",
-                TEST_PERF_TIME(total_encode), TEST_PERF_TIME(total_buffer), TEST_PERF_TIME(total_buf_inter), TEST_PERF_TIME(total_print), TEST_PERF_TIME(total_create));
+        printf("%*s: encode % 8gms; buffer % 8gms;%s buf_inter % 8gms; print % 8gms; create % 8gms\n",
+                comment_max, "totals",
+                TEST_PERF_TIME(total_encode),
+                TEST_PERF_TIME(total_buffer), "                    ",
+                TEST_PERF_TIME(total_buf_inter),
+                TEST_PERF_TIME(total_print), TEST_PERF_TIME(total_create));
     }
 }
 
-/* Rounding differences between text position and space reserved for text could lead to text being drawn one
-   row past the end of the bitmap for some `scale`/`text_gap` combinations (heap buffer overflow) */
-static void test_text_gap_overflow(const testCtx *const p_ctx) {
+/* Not a real test, just performance indicator for drawing circles */
+static void test_perf_circles(const testCtx *const p_ctx) {
     int debug = p_ctx->debug;
 
     struct item {
         int symbology;
+        int output_options;
+        int option_2;
         float scale;
-        float text_gap;
-        float guard_descent;
+        float dot_size;
         const char *data;
+        int ret;
+
+        int expected_rows;
+        int expected_width;
+        const char *comment;
     };
     /* s/\/\*[ 0-9]*\*\//\=printf("\/\*%3d*\/", line(".") - line("'<")): */
     static const struct item data[] = {
-        /*  0*/ { BARCODE_CODE128, 25, -1.06f, -1, "gjpqy_|" },
-        /*  1*/ { BARCODE_CODE128, 12.5f, -2.12f, -1, "gjpqy_|" },
-        /*  2*/ { BARCODE_CODE128, 15, -2.1f, -1, "gjpqy_|" },
-        /*  3*/ { BARCODE_CODE128, 22.5f, -2.6f, -1, "gjpqy_|" },
-        /*  4*/ { BARCODE_CODE128, 30, -1.05f, -1, "gjpqy_|" },
-        /*  5*/ { BARCODE_EANX, 12.5f, -2.12f, 0, "123456789012" },
-        /*  6*/ { BARCODE_EAN8, 15, -2.1f, 0, "1234567" },
+        /*  0*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 5, 0, "1234", 0, 32, 32, "DATAMATRIX 10 scale 5, dots 0.8" },
+        /*  1*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 5, 2, "1234", 0, 32, 32, "DATAMATRIX 10 scale 5, dots 2" },
+        /*  2*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 10.5, 0, "1234", 0, 32, 32, "DATAMATRIX 10 scale 10.5, dots 0.8" },
+        /*  3*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 10.5, 1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 10.5, dots 1" },
+        /*  4*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 10.5, 1.1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 10.5, dots 1.1" },
+        /*  5*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 10.5, 2, "1234", 0, 32, 32, "DATAMATRIX 10 scale 10.5, dots 2" },
+        /*  6*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 11, 0, "1234", 0, 32, 32, "DATAMATRIX 10 scale 11, dots 0.8" },
+        /*  7*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 11, 1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 11, dots 1" },
+        /*  8*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 11, 1.1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 11, dots 1.1" },
+        /*  9*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 11, 2, "1234", 0, 32, 32, "DATAMATRIX 10 scale 11, dots 2" },
+        /* 10*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 14.5, 0, "1234", 0, 32, 32, "DATAMATRIX 10 scale 14.5, dots 0.8" },
+        /* 11*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 14.5, 1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 14.5, dots 1" },
+        /* 12*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 14.5, 1.1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 14.5, dots 1.1" },
+        /* 13*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 14.5, 2, "1234", 0, 32, 32, "DATAMATRIX 10 scale 14.5, dots 2" },
+        /* 14*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 14.5, 2, "1234", 0, 32, 32, "DATAMATRIX 10 scale 14.5, dots 2" },
+        /* 15*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 15, 0, "1234", 0, 32, 32, "DATAMATRIX 10 scale 15, dots 0.8" },
+        /* 16*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 15, 1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 15, dots 1" },
+        /* 17*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 15, 1.1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 15, dots 1.1" },
+        /* 18*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 15, 2, "1234", 0, 32, 32, "DATAMATRIX 10 scale 15, dots 2" },
+        /* 19*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 100, 0, "1234", 0, 32, 32, "DATAMATRIX 10 scale 100, dots 0.8" },
+        /* 20*/ { BARCODE_DATAMATRIX, BARCODE_DOTTY_MODE, 10, 100, 1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 100, dots 1" },
+        /* 21*/ { BARCODE_DATAMATRIX, -1, 10, 100, 1, "1234", 0, 32, 32, "DATAMATRIX 10 scale 100 non-dotty" },
     };
     const int data_size = ARRAY_SIZE(data);
     int i, length, ret;
-    struct zint_symbol *symbol = NULL;
+    struct zint_symbol *symbol;
 
-    testStartSymbol(p_ctx->func_name, &symbol);
+    const int iterations = 700;
+    const int warm_up = 100;
+
+    clock_t total_create = 0, total_encode = 0, total_buf_inter = 0;
+    clock_t *samples_buf_inter = (clock_t *) z_alloca(sizeof(clock_t) * iterations);
+    int comment_max = 0;
+
+    if (!(debug & ZINT_DEBUG_TEST_PERFORMANCE)) { /* -d 256 */
+        return;
+    }
 
     for (i = 0; i < data_size; i++) {
+        if ((int) strlen(data[i].comment) > comment_max) comment_max = (int) strlen(data[i].comment);
+    }
+
+    printf("Iterations %d\n", iterations);
+
+    for (i = 0; i < data_size; i++) {
+        int j;
+        clock_t sum_create = 0, sum_encode = 0, sum_buf_inter = 0;
+        clock_t min_buf_inter = 0, median_buf_inter = 0;
+        double cv_buf_inter = 0.0;
 
         if (testContinue(p_ctx, i)) continue;
 
-        symbol = ZBarcode_Create();
-        assert_nonnull(symbol, "Symbol not created\n");
+        memset(samples_buf_inter, 0, sizeof(clock_t) * iterations);
 
-        length = testUtilSetSymbol(symbol, data[i].symbology, -1 /*input_mode*/, -1 /*eci*/, -1 /*option_1*/,
-                    -1 /*option_2*/, -1 /*option_3*/, -1 /*output_options*/, data[i].data, -1, debug);
-        symbol->scale = data[i].scale;
-        symbol->text_gap = data[i].text_gap;
-        if (data[i].guard_descent != -1) {
-            symbol->guard_descent = data[i].guard_descent;
+        for (j = 0; j < warm_up + iterations; j++) {
+            const int not_warming_up = j >= warm_up;
+            clock_t start, diff;
+            start = clock();
+            symbol = ZBarcode_Create();
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_create += diff;
+            }
+            assert_nonnull(symbol, "Symbol not created\n");
+
+            length = testUtilSetSymbol(symbol, data[i].symbology, UNICODE_MODE, -1 /*eci*/,
+                                        -1 /*option_1*/, data[i].option_2, -1, data[i].output_options,
+                                        data[i].data, -1, debug);
+            if (data[i].scale) {
+                symbol->scale = data[i].scale;
+            }
+            if (data[i].dot_size) {
+                symbol->dot_size = data[i].dot_size;
+            }
+
+            start = clock();
+            ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_encode += diff;
+            }
+            assert_equal(ret, data[i].ret, "i:%d ZBarcode_Encode ret %d != %d (%s)\n",
+                            i, ret, data[i].ret, symbol->errtxt);
+
+            assert_equal(symbol->rows, data[i].expected_rows, "i:%d symbol->rows %d != %d (%s)\n",
+                            i, symbol->rows, data[i].expected_rows, data[i].data);
+            assert_equal(symbol->width, data[i].expected_width, "i:%d symbol->width %d != %d (%s)\n",
+                            i, symbol->width, data[i].expected_width, data[i].data);
+
+            symbol->output_options |= OUT_BUFFER_INTERMEDIATE;
+            start = clock();
+            ret = ZBarcode_Buffer(symbol, 0 /*rotate_angle*/);
+            diff = clock() - start;
+            if (not_warming_up) {
+                sum_buf_inter += diff;
+                if (min_buf_inter == 0 || diff < min_buf_inter) {
+                    min_buf_inter = diff;
+                }
+                samples_buf_inter[j - warm_up] = diff;
+            }
+            assert_zero(ret, "i:%d ZBarcode_Buffer OUT_BUFFER_INTERMEDIATE ret %d != 0 (%s)\n",
+                        i, ret, symbol->errtxt);
+            symbol->output_options &= ~OUT_BUFFER_INTERMEDIATE; /* Undo */
+
+            ZBarcode_Delete(symbol);
         }
 
-        ret = ZBarcode_Encode(symbol, TCU(data[i].data), length);
-        assert_zero(ret, "i:%d ZBarcode_Encode(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
+        testUtilPerfSamplesSort(samples_buf_inter, data_size);
+        median_buf_inter = testUtilPerfSamplesMedian(samples_buf_inter, data_size);
+        cv_buf_inter = testUtilPerfCV(samples_buf_inter, data_size, median_buf_inter);
 
-        ret = ZBarcode_Buffer(symbol, 0);
-        assert_zero(ret, "i:%d ZBarcode_Buffer(%d) ret %d != 0 (%s)\n", i, data[i].symbology, ret, symbol->errtxt);
-        assert_nonnull(symbol->bitmap, "i:%d (%d) symbol->bitmap NULL\n", i, data[i].symbology);
+        printf("%*s: encode % 8gms; buf_inter % 8gms,% 8g,% 8g %c; create % 8gms\n",
+                comment_max, data[i].comment,
+                TEST_PERF_TIME(sum_encode),
+                TEST_PERF_TIME(sum_buf_inter), TEST_PERF_TIME(min_buf_inter), TEST_PERF_TIME(median_buf_inter),
+                testUtilPerfReliability(cv_buf_inter)[0],
+                TEST_PERF_TIME(sum_create));
 
-        ZBarcode_Delete(symbol);
+        total_create += sum_create;
+        total_encode += sum_encode;
+        total_buf_inter += sum_buf_inter;
     }
 
-    testFinish();
+    if (p_ctx->index == -1) {
+        printf("%*s: encode % 8gms; buf_inter % 8gms;%s create % 8gms\n",
+                comment_max, "totals",
+                TEST_PERF_TIME(total_encode),
+                TEST_PERF_TIME(total_buf_inter), "                    ",
+                TEST_PERF_TIME(total_create));
+    }
 }
 
 int main(int argc, char *argv[]) {
@@ -3750,10 +4284,12 @@ int main(int argc, char *argv[]) {
         { "test_buffer_plot", test_buffer_plot },
         { "test_height", test_height },
         { "test_height_per_row", test_height_per_row },
+        { "test_dotty", test_dotty },
         { "test_hrt_content_segs", test_hrt_content_segs },
         { "test_alloc", test_alloc },
         { "test_plot_raster", test_plot_raster },
         { "test_perf_scale", test_perf_scale },
+        { "test_perf_circles", test_perf_circles },
     };
 
     testRun(argc, argv, funcs, ARRAY_SIZE(funcs));

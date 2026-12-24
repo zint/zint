@@ -3565,9 +3565,7 @@ void MainWindow::update_preview()
     m_bc.bc.setRotateAngle(cmbRotate->currentIndex());
     m_bc.bc.setEmbedVectorFont(chkEmbedVectorFont->isEnabled() && chkEmbedVectorFont->isChecked());
     m_bc.bc.setDotty(chkDotty->isEnabled() && chkDotty->isChecked());
-    if (m_symbology == BARCODE_DOTCODE || (chkDotty->isEnabled() && chkDotty->isChecked())) {
-        m_bc.bc.setDotSize(spnDotSize->value());
-    }
+    m_bc.bc.setDotSize(spnDotSize->value());
     m_bc.bc.setFgStr(m_fgstr);
     m_bc.bc.setBgStr(m_bgstr);
     m_bc.bc.setScale((float) spnScale->value());
@@ -4496,10 +4494,8 @@ void MainWindow::save_sub_settings(QSettings &settings, int symbology)
         settings.setValue(
             QSL("studio/bc/%1/appearance/chk_quietzones").arg(name), chkQuietZones->isChecked() ? 1 : 0);
         settings.setValue(QSL("studio/bc/%1/appearance/rotate").arg(name), cmbRotate->currentIndex());
-        if (symbology == BARCODE_DOTCODE || chkDotty->isEnabled()) {
-            settings.setValue(QSL("studio/bc/%1/appearance/chk_dotty").arg(name), chkDotty->isChecked() ? 1 : 0);
-            settings.setValue(QSL("studio/bc/%1/appearance/dot_size").arg(name), spnDotSize->value());
-        }
+        settings.setValue(QSL("studio/bc/%1/appearance/chk_dotty").arg(name), chkDotty->isChecked() ? 1 : 0);
+        settings.setValue(QSL("studio/bc/%1/appearance/dot_size").arg(name), spnDotSize->value());
         settings.setValue(QSL("studio/bc/%1/ink/text").arg(name), m_fgstr);
         settings.setValue(QSL("studio/bc/%1/paper/text").arg(name), m_bgstr);
         settings.setValue(QSL("studio/bc/%1/xdimdpvars/x_dim").arg(name), m_xdimdpVars.x_dim);
@@ -4952,12 +4948,10 @@ void MainWindow::load_sub_settings(QSettings &settings, int symbology)
         chkQuietZones->setChecked(settings.value(
             QSL("studio/bc/%1/appearance/chk_quietzones").arg(name), 0).toInt() ? true : false);
         cmbRotate->setCurrentIndex(settings.value(QSL("studio/bc/%1/appearance/rotate").arg(name), 0).toInt());
-        if (symbology == BARCODE_DOTCODE || chkDotty->isEnabled()) {
-            chkDotty->setChecked(settings.value(
-                QSL("studio/bc/%1/appearance/chk_dotty").arg(name), 0).toInt() ? true : false);
-            spnDotSize->setValue(settings.value(
-                QSL("studio/bc/%1/appearance/dot_size").arg(name), 0.4f / 0.5f).toFloat());
-        }
+        chkDotty->setChecked(settings.value(
+            QSL("studio/bc/%1/appearance/chk_dotty").arg(name), 0).toInt() ? true : false);
+        spnDotSize->setValue(settings.value(
+            QSL("studio/bc/%1/appearance/dot_size").arg(name), 0.4f / 0.5f).toFloat());
         m_fgstr = settings.value(QSL("studio/bc/%1/ink/text").arg(name), QSEmpty).toString();
         if (m_fgstr.isEmpty()) {
             QColor color(settings.value(QSL("studio/bc/%1/ink/red").arg(name), 0).toInt(),

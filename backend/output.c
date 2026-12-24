@@ -123,8 +123,12 @@ INTERNAL int zint_out_colour_get_rgb(const char *colour, unsigned char *red, uns
         }
         return 0;
     }
+    /* String well-formed so `comma2` & `comma3` will be non-NULL - suppress clang-tidy-24 warnings
+       clang-analyzer-core.NonNullParamChecker and clang-analyzer-core.NullPointerArithm */
     comma2 = strchr(comma1 + 1, ',');
+    assert(comma2);
     comma3 = strchr(comma2 + 1, ',');
+    assert(comma3);
 
     black = 100 - z_to_int(ZCUCP(comma3 + 1), (int) strlen(comma3 + 1));
 
@@ -152,8 +156,11 @@ INTERNAL int zint_out_colour_get_cmyk(const char *colour, int *cyan, int *magent
     int have_alpha, k;
 
     if ((comma1 = strchr(colour, ',')) != NULL) {
-        const char *const comma2 = strchr(comma1 + 1, ',');
-        const char *const comma3 = strchr(comma2 + 1, ',');
+        const char *comma2, *comma3;
+        comma2 = strchr(comma1 + 1, ',');
+        assert(comma2); /* Suppress clang-tidy-24 warnings, see above */
+        comma3 = strchr(comma2 + 1, ',');
+        assert(comma3); /* Suppress clang-tidy-24 warnings, see above */
         *cyan = z_to_int(ZCUCP(colour), (int) (comma1 - colour));
         *magenta = z_to_int(ZCUCP(comma1 + 1), (int) (comma2 - (comma1 + 1)));
         *yellow = z_to_int(ZCUCP(comma2 + 1), (int) (comma3 - (comma2 + 1)));

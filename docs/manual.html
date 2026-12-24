@@ -287,7 +287,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       { color: #351c35; background-color: #fafafe; }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -333,7 +333,7 @@
 <h1 class="title">Zint Barcode Generator and Zint Barcode Studio User
 Manual</h1>
 <p class="author">Version 2.16.0.9</p>
-<p class="date">November 2026</p>
+<p class="date">December 2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -3315,7 +3315,7 @@ option is only available for matrix symbologies, and is automatically
 selected for DotCode. The size of the dots can be adjusted using the
 <code>--dotsize</code> option followed by the diameter of the dot, where
 that diameter is in X-dimensions. The minimum dot size is 0.01, the
-maximum is 20. The default size is 0.8.</p>
+maximum is 2. The default size is 0.8.</p>
 <p>The default and minimum scale for raster output in dotty mode is
 1.</p>
 <figure>
@@ -3450,11 +3450,12 @@ the current working directory:</p>
 <span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> zint_symbol <span class="op">*</span>symbol<span class="op">;</span></span>
 <span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>    symbol <span class="op">=</span> ZBarcode_Create<span class="op">();</span></span>
-<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>    ZBarcode_Encode<span class="op">(</span>symbol<span class="op">,</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>    ZBarcode_Print<span class="op">(</span>symbol<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>    ZBarcode_Delete<span class="op">(</span>symbol<span class="op">);</span></span>
-<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">/* Options will be set here */</span></span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>    ZBarcode_Encode<span class="op">(</span>symbol<span class="op">,</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>    ZBarcode_Print<span class="op">(</span>symbol<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>    ZBarcode_Delete<span class="op">(</span>symbol<span class="op">);</span></span>
+<span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb64-11"><a href="#cb64-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>This can also be done in one stage using the
 <code>ZBarcode_Encode_and_Print()</code> function as shown in the next
 example:</p>
@@ -3659,8 +3660,10 @@ Code 128 symbols and we don’t mind that they only save to
 <code>"out.png"</code> (or to memory, as above). As with the CLI
 program, of course, these options can be altered. The way this is done
 is by altering the contents of the <code>zint_symbol</code> structure
-between the creation and encoding stages. The <code>zint_symbol</code>
-structure consists of the following members:</p>
+between the creation and encoding stages.<a href="#fn14"
+class="footnote-ref" id="fnref14" role="doc-noteref"><sup>14</sup></a>
+The <code>zint_symbol</code> structure consists of the following
+members:</p>
 <table id="tbl:api_structure_zint_symbol">
 <caption><span class="table-label">Table 14:</span> API Structure
 <code>zint_symbol</code></caption>
@@ -3690,8 +3693,8 @@ href="#specifying-a-symbology">5.9 Specifying a Symbology</a>.</td>
 <td style="text-align: left;"><code>height</code></td>
 <td style="text-align: left;">float</td>
 <td style="text-align: left;">Symbol height in X-dimensions, excluding
-fixed width-to-height symbols.<a href="#fn14" class="footnote-ref"
-id="fnref14" role="doc-noteref"><sup>14</sup></a></td>
+fixed width-to-height symbols.<a href="#fn15" class="footnote-ref"
+id="fnref15" role="doc-noteref"><sup>15</sup></a></td>
 <td style="text-align: left;">Symbol dependent</td>
 </tr>
 <tr>
@@ -3766,8 +3769,8 @@ resulting barcode symbol to. Must end in <code>.png</code>,
 <code>.gif</code>, <code>.bmp</code>, <code>.emf</code>,
 <code>.eps</code>, <code>.pcx</code>, <code>.svg</code>,
 <code>.tif</code> or <code>.txt</code> followed by a terminating
-<code>NUL</code>.<a href="#fn15" class="footnote-ref" id="fnref15"
-role="doc-noteref"><sup>15</sup></a></td>
+<code>NUL</code>.<a href="#fn16" class="footnote-ref" id="fnref16"
+role="doc-noteref"><sup>16</sup></a></td>
 <td style="text-align: left;"><code>"out.png"</code></td>
 </tr>
 <tr>
@@ -4177,15 +4180,15 @@ value:</p>
 <tr>
 <td style="text-align: left;"><code>BARCODE_BIND_TOP</code></td>
 <td style="text-align: left;">Boundary bar above the symbol only.<a
-href="#fn16" class="footnote-ref" id="fnref16"
-role="doc-noteref"><sup>16</sup></a></td>
+href="#fn17" class="footnote-ref" id="fnref17"
+role="doc-noteref"><sup>17</sup></a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>BARCODE_BIND</code></td>
 <td style="text-align: left;">Boundary bars above and below the symbol
-and between rows if stacking multiple symbols.<a href="#fn17"
-class="footnote-ref" id="fnref17"
-role="doc-noteref"><sup>17</sup></a></td>
+and between rows if stacking multiple symbols.<a href="#fn18"
+class="footnote-ref" id="fnref18"
+role="doc-noteref"><sup>18</sup></a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>BARCODE_BOX</code></td>
@@ -4235,8 +4238,8 @@ Memory (raster)</a>.</td>
 <tr>
 <td style="text-align: left;"><code>BARCODE_QUIET_ZONES</code></td>
 <td style="text-align: left;">Add compliant quiet zones (additional to
-any specified whitespace).<a href="#fn18" class="footnote-ref"
-id="fnref18" role="doc-noteref"><sup>18</sup></a></td>
+any specified whitespace).<a href="#fn19" class="footnote-ref"
+id="fnref19" role="doc-noteref"><sup>19</sup></a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>BARCODE_NO_QUIET_ZONES</code></td>
@@ -4542,8 +4545,8 @@ stacked symbologies are not stackable.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ZINT_CAP_EANUPC</code><a
-href="#fn19" class="footnote-ref" id="fnref19"
-role="doc-noteref"><sup>19</sup></a></td>
+href="#fn20" class="footnote-ref" id="fnref20"
+role="doc-noteref"><sup>20</sup></a></td>
 <td style="text-align: left;">Is the symbology EAN/UPC?</td>
 </tr>
 <tr>
@@ -4628,8 +4631,8 @@ etc.) the <code>option_1</code>, <code>option_2</code> and
 <code>option_3</code> members will be set to the values used by Zint to
 create the barcode. This is useful for feedback if the values were left
 as defaults or were overridden by Zint.</p>
-<p>In particular for symbologies that have masks,<a href="#fn20"
-class="footnote-ref" id="fnref20" role="doc-noteref"><sup>20</sup></a>
+<p>In particular for symbologies that have masks,<a href="#fn21"
+class="footnote-ref" id="fnref21" role="doc-noteref"><sup>21</sup></a>
 <code>option_3</code> will contain the mask used as
 <code>(N + 1) &lt;&lt; 8</code>, N being the mask. Also Aztec Code will
 return the actual ECC percentage used in <code>option_1</code> as
@@ -4653,8 +4656,8 @@ members of <code>zint_seg</code> will be set accordingly - the
 unconverted data in <code>source</code>, the data length in
 <code>length</code>, and the character set the data was converted to in
 <code>eci</code>. Any check characters encoded will be included,<a
-href="#fn21" class="footnote-ref" id="fnref21"
-role="doc-noteref"><sup>21</sup></a> and for GS1 data any
+href="#fn22" class="footnote-ref" id="fnref22"
+role="doc-noteref"><sup>22</sup></a> and for GS1 data any
 <code>FNC1</code> separators will be represented as <code>GS</code>
 (ASCII 29) characters. UPC-A and UPC-E data will be expanded to EAN-13,
 as will EAN-8 but only if it has an add-on (otherwise it will remain at
@@ -4671,8 +4674,8 @@ member using the two helper functions discussed next.</p>
 convenience functions</h2>
 <p>As a convenience the conversion done by Zint from UTF-8 to ECIs is
 exposed in two helper functions (compatible with the
-<code>libzueci</code><a href="#fn22" class="footnote-ref" id="fnref22"
-role="doc-noteref"><sup>22</sup></a> functions
+<code>libzueci</code><a href="#fn23" class="footnote-ref" id="fnref23"
+role="doc-noteref"><sup>23</sup></a> functions
 <code>zueci_utf8_to_eci()</code> and
 <code>zueci_dest_len_eci()</code>):</p>
 <div class="sourceCode" id="cb93"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> ZBarcode_UTF8_To_ECI<span class="op">(</span><span class="dt">int</span> eci<span class="op">,</span> <span class="dt">const</span> <span class="dt">unsigned</span> <span class="dt">char</span> <span class="op">*</span>source<span class="op">,</span> <span class="dt">int</span> length<span class="op">,</span></span>
@@ -5397,8 +5400,8 @@ digits (60 alphanumerics) are not recommended.</p>
 Code 128 Suppress Code Set C (Code Sets A and B only)</h4>
 <p>It is sometimes advantageous to stop Code 128 from using Code Set C
 which compresses numerical data. The <code>BARCODE_CODE128AB</code><a
-href="#fn23" class="footnote-ref" id="fnref23"
-role="doc-noteref"><sup>23</sup></a> variant (symbology 60) suppresses
+href="#fn24" class="footnote-ref" id="fnref24"
+role="doc-noteref"><sup>24</sup></a> variant (symbology 60) suppresses
 Code Set C in favour of Code Sets A and B.</p>
 <figure>
 <img src="images/code128ab.svg" class="lin"
@@ -6156,8 +6159,8 @@ the 6-digit version the first and last digit are ignored, leaving a
 2047. The second format <code>"NNN-NN"</code> represents the DX Extract
 as two numbers separated by a dash (<code>-</code>), the first number
 being 1 to 3 digits (range 1 to 127) and the second 1 to 2 digits (range
-0 to 15).<a href="#fn24" class="footnote-ref" id="fnref24"
-role="doc-noteref"><sup>24</sup></a></p>
+0 to 15).<a href="#fn25" class="footnote-ref" id="fnref25"
+role="doc-noteref"><sup>25</sup></a></p>
 <p>The optional frame number is a number in the range 0 to 63, and may
 have a half frame indicator <code>"A"</code> appended. Special character
 sequences (with or without a half frame indicator appended) may also be
@@ -6672,8 +6675,8 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb121-1"><a href
 the data contains an extra escape sequence, it can be escaped by
 doubling the caret (<code>^</code>), i.e. <code>"\^^"</code> encodes
 <code>"\^"</code>. Note that if using ECIs with manual FNC1s then the
-ECIs must be ASCII compatible.<a href="#fn25" class="footnote-ref"
-id="fnref25" role="doc-noteref"><sup>25</sup></a></p>
+ECIs must be ASCII compatible.<a href="#fn26" class="footnote-ref"
+id="fnref26" role="doc-noteref"><sup>26</sup></a></p>
 <p>By default Zint uses a “de facto” codeword placement for symbols of
 size 144 x 144 (version 24). To override this and use the now clarified
 ISO/IEC standard placement, use option <code>--dmiso144</code> (API
@@ -10230,51 +10233,55 @@ role="doc-backlink">↩︎</a></p></li>
 have Unix newlines (LF) on both Windows and Unix, i.e. not CR+LF on
 Windows.<a href="#fnref13" class="footnote-back"
 role="doc-backlink">↩︎</a></p></li>
-<li id="fn14"><p>The <code>height</code> value is ignored for Aztec
+<li id="fn14"><p>Note that the <code>zint_symbol</code> structure must
+be altered between the creation and encoding stages only. It must not be
+altered after an encode function is called.<a href="#fnref14"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn15"><p>The <code>height</code> value is ignored for Aztec
 (including HIBC and Aztec Rune), Code One, Data Matrix (including HIBC),
 DotCode, Grid Matrix, Han Xin, MaxiCode, QR Code (including HIBC, Micro
 QR, rMQR and UPNQR), and Ultracode - all of which have a fixed
 width-to-height ratio (or, in the case of Code One, a fixed height).<a
-href="#fnref14" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn15"><p>For Windows, <code>outfile</code> is assumed to be
-UTF-8 encoded.<a href="#fnref15" class="footnote-back"
+href="#fnref15" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn16"><p>For Windows, <code>outfile</code> is assumed to be
+UTF-8 encoded.<a href="#fnref16" class="footnote-back"
 role="doc-backlink">↩︎</a></p></li>
-<li id="fn16"><p>The <code>BARCODE_BIND_TOP</code> flag is set by
+<li id="fn17"><p>The <code>BARCODE_BIND_TOP</code> flag is set by
 default for DPD - see <a href="#dpd-code">6.1.10.7 DPD Code</a>.<a
-href="#fnref16" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn17"><p>The <code>BARCODE_BIND</code> flag is always set for
+href="#fnref17" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn18"><p>The <code>BARCODE_BIND</code> flag is always set for
 Codablock F, Code 16K and Code 49. Special considerations apply to
-ITF-14 - see <a href="#itf-14">6.1.2.6 ITF-14</a>.<a href="#fnref17"
+ITF-14 - see <a href="#itf-14">6.1.2.6 ITF-14</a>.<a href="#fnref18"
 class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn18"><p>Codablock F, Code 16K, Code 49, EAN-13, EAN-8, EAN/UPC
+<li id="fn19"><p>Codablock F, Code 16K, Code 49, EAN-13, EAN-8, EAN/UPC
 add-ons, ISBN, ITF-14, UPC-A and UPC-E have compliant quiet zones added
-by default.<a href="#fnref18" class="footnote-back"
+by default.<a href="#fnref19" class="footnote-back"
 role="doc-backlink">↩︎</a></p></li>
-<li id="fn19"><p><code>ZINT_CAP_EANUPC</code> was previously named
+<li id="fn20"><p><code>ZINT_CAP_EANUPC</code> was previously named
 <code>ZINT_CAP_EXTENDABLE</code>, which is still recognised.<a
-href="#fnref19" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn20"><p>DotCode, Han Xin, Micro QR Code, QR Code and UPNQR have
-variable masks. Rectangular Micro QR Code has a fixed mask (4).<a
 href="#fnref20" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn21"><p>Except for Japanese Postal Code, whose check character
-is not truly representable in the encoded data.<a href="#fnref21"
+<li id="fn21"><p>DotCode, Han Xin, Micro QR Code, QR Code and UPNQR have
+variable masks. Rectangular Micro QR Code has a fixed mask (4).<a
+href="#fnref21" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn22"><p>Except for Japanese Postal Code, whose check character
+is not truly representable in the encoded data.<a href="#fnref22"
 class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn22"><p>The library <code>libzueci</code>, which can convert
+<li id="fn23"><p>The library <code>libzueci</code>, which can convert
 both to and from UTF-8 and ECI, is available at <a
 href="https://sourceforge.net/projects/libzueci/">https://sourceforge.net/projects/libzueci/</a>.<a
-href="#fnref22" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn23"><p><code>BARCODE_CODE128AB</code> previously used the name
-<code>BARCODE_CODE128B</code>, which is still recognised.<a
 href="#fnref23" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn24"><p>The DX number may be looked up in The (Modified) Big
+<li id="fn24"><p><code>BARCODE_CODE128AB</code> previously used the name
+<code>BARCODE_CODE128B</code>, which is still recognised.<a
+href="#fnref24" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn25"><p>The DX number may be looked up in The (Modified) Big
 Film Database at <a
 href="https://thebigfilmdatabase.merinorus.com">https://thebigfilmdatabase.merinorus.com</a>.<a
-href="#fnref24" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn25"><p>ASCII-compatible ECIs are ECIs 3 to 18 and 21 to 27
+href="#fnref25" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn26"><p>ASCII-compatible ECIs are ECIs 3 to 18 and 21 to 27
 (see <span class="cross-ref-group"><a href="#tbl:eci_codes"
 class="cross-ref">Table 9: ECI Codes</a></span>). Note in particular
 that ECI 899, 8-bit binary, is not considered ASCII-compatible.<a
-href="#fnref25" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+href="#fnref26" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section>
 </body>
