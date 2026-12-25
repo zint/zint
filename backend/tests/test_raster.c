@@ -4008,8 +4008,8 @@ static void test_perf_scale(const testCtx *const p_ctx) {
     for (i = 0; i < data_size; i++) {
         int j;
         clock_t sum_create = 0, sum_encode = 0, sum_buffer = 0, sum_buf_inter = 0, sum_print = 0;
-        clock_t min_buf = 0, median_buf = 0;
-        double cv_buf = 0.0;
+        clock_t min_buffer = 0;
+        double median_buffer = 0.0, cv_buffer = 0.0;
 
         if (testContinue(p_ctx, i)) continue;
 
@@ -4055,8 +4055,8 @@ static void test_perf_scale(const testCtx *const p_ctx) {
             diff = clock() - start;
             if (not_warming_up) {
                 sum_buffer += diff;
-                if (min_buf == 0 || diff < min_buf) {
-                    min_buf = diff;
+                if (min_buffer == 0 || diff < min_buffer) {
+                    min_buffer = diff;
                 }
                 samples_buf[j - warm_up] = diff;
             }
@@ -4085,15 +4085,14 @@ static void test_perf_scale(const testCtx *const p_ctx) {
             ZBarcode_Delete(symbol);
         }
 
-        testUtilPerfSamplesSort(samples_buf, data_size);
-        median_buf = testUtilPerfSamplesMedian(samples_buf, data_size);
-        cv_buf = testUtilPerfCV(samples_buf, data_size, median_buf);
+        median_buffer = testUtilPerfSamplesMedian(samples_buf, data_size, 0 /*pre_sorted*/);
+        cv_buffer = testUtilPerfCV(samples_buf, data_size, -1.0 /*mean - calculate*/);
 
         printf("%*s: encode % 8gms; buffer % 8gms,% 8g,% 8g %c; buf_inter % 8gms; print % 8gms; create % 8gms\n",
                 comment_max, data[i].comment,
                 TEST_PERF_TIME(sum_encode),
-                TEST_PERF_TIME(sum_buffer), TEST_PERF_TIME(min_buf), TEST_PERF_TIME(median_buf),
-                testUtilPerfReliability(cv_buf)[0],
+                TEST_PERF_TIME(sum_buffer), TEST_PERF_TIME(min_buffer), TEST_PERF_TIME(median_buffer),
+                testUtilPerfReliability(cv_buffer)[0],
                 TEST_PERF_TIME(sum_buf_inter),
                 TEST_PERF_TIME(sum_print), TEST_PERF_TIME(sum_create));
 
@@ -4179,8 +4178,8 @@ static void test_perf_circles(const testCtx *const p_ctx) {
     for (i = 0; i < data_size; i++) {
         int j;
         clock_t sum_create = 0, sum_encode = 0, sum_buf_inter = 0;
-        clock_t min_buf_inter = 0, median_buf_inter = 0;
-        double cv_buf_inter = 0.0;
+        clock_t min_buf_inter = 0;
+        double median_buf_inter = 0.0, cv_buf_inter = 0.0;
 
         if (testContinue(p_ctx, i)) continue;
 
@@ -4239,9 +4238,8 @@ static void test_perf_circles(const testCtx *const p_ctx) {
             ZBarcode_Delete(symbol);
         }
 
-        testUtilPerfSamplesSort(samples_buf_inter, data_size);
-        median_buf_inter = testUtilPerfSamplesMedian(samples_buf_inter, data_size);
-        cv_buf_inter = testUtilPerfCV(samples_buf_inter, data_size, median_buf_inter);
+        median_buf_inter = testUtilPerfSamplesMedian(samples_buf_inter, data_size, 0 /*pre_sorted*/);
+        cv_buf_inter = testUtilPerfCV(samples_buf_inter, data_size, -1.0 /*mean - calculate*/);
 
         printf("%*s: encode % 8gms; buf_inter % 8gms,% 8g,% 8g %c; create % 8gms\n",
                 comment_max, data[i].comment,

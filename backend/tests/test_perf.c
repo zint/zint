@@ -258,9 +258,8 @@ static void test_perf(const testCtx *const p_ctx, const int default_iterations, 
         }
 
         if (!flg || (flg & 1)) {
-            testUtilPerfSamplesSort(samples_encode, data_size);
-            median_encode = testUtilPerfSamplesMedian(samples_encode, data_size);
-            cv_encode = testUtilPerfCV(samples_encode, data_size, median_encode);
+            median_encode = testUtilPerfSamplesMedian(samples_encode, data_size, 0 /*pre_sorted*/);
+            cv_encode = testUtilPerfCV(samples_encode, data_size, -1.0 /*mean - calculate*/);
         }
 
         printf("     %*s:", comment_max, data[i].comment);
@@ -929,6 +928,22 @@ static void test_upcean(const testCtx *const p_ctx) {
     test_perf(p_ctx, default_iterations, data, data_size, NULL /*outfile*/);
 }
 
+static void test_ultra(const testCtx *const p_ctx) {
+
+    static const struct perf_item data[] = {
+        /*  0*/ { BARCODE_ULTRA, UNICODE_MODE, -1, -1, -1, "HEIMASÍÐA KENNARAHÁSKÓLA ÍSLANDS", "", 0, 19, 23, "32 mixed, 8bit" },
+        /*  1*/ { BARCODE_ULTRA, UNICODE_MODE, -1, -1, ULTRA_COMPRESSION, "HEIMASÍÐA KENNARAHÁSKÓLA ÍSLANDS", "", 0, 19, 23, "32 mixed, compression" },
+        /*  2*/ { BARCODE_ULTRA, UNICODE_MODE, -1, -1, ULTRA_COMPRESSION, "www..edu.gov.int.mil.net.org.mobi.coop.biz.info.cgi.aspx.asp.php.html.htm.shtml", "", 0, 13, 27, "79 chars, frags, compression" },
+        /*  3*/ { BARCODE_ULTRA, UNICODE_MODE, -1, -1, ULTRA_COMPRESSION, "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "", 0, 19, 31, "79 chars, no frags, compression" },
+        /*  4*/ { BARCODE_ULTRA, UNICODE_MODE, -1, -1, -1, "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111", "", 0, 31, 66, "250 numeric, 8bit" },
+        /*  5*/ { BARCODE_ULTRA, UNICODE_MODE, -1, -1, ULTRA_COMPRESSION, "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111", "", 0, 25, 45, "250 numeric, compression" },
+    };
+    const int data_size = ARRAY_SIZE(data);
+    const int default_iterations = 10 * 1000;
+
+    test_perf(p_ctx, default_iterations, data, data_size, NULL /*outfile*/);
+}
+
 static void test_gif(const testCtx *const p_ctx) {
 
     static const struct perf_item data[] = {
@@ -973,6 +988,7 @@ int main(int argc, char *argv[]) {
         { "test_qr_fast", test_qr_fast },
         { "test_microqr", test_microqr },
         { "test_upcean", test_upcean },
+        { "test_ultra", test_ultra },
 
         { "test_gif", test_gif },
         { "test_tif", test_tif },

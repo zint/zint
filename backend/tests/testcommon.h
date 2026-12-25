@@ -246,9 +246,9 @@ int testUtilZXingCPPCmpSegs(struct zint_symbol *symbol, char *msg, char *cmp_buf
 
 void testUtilPerfSamplesSort(clock_t *samples, int const length);
 double testUtilPerfSamplesMean(const clock_t *samples, const int length);
-double testUtilPerfSamplesMedian(const clock_t *sorted_samples, const int length);
-double testUtilPerfStdDev(const clock_t *samples, const int length, const double mean);
-double testUtilPerfCV(const clock_t *samples, const int length, const double mean);
+double testUtilPerfSamplesMedian(const clock_t *samples, const int length, const int pre_sorted);
+double testUtilPerfStdDev(const clock_t *samples, const int length, double mean);
+double testUtilPerfCV(const clock_t *samples, const int length, double mean);
 const char *testUtilPerfReliability(const double cv);
 
 #ifdef __cplusplus

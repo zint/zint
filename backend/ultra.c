@@ -239,21 +239,28 @@ static int ult_find_fragment(const unsigned char source[], const int length, con
     int retval = -1;
     int i, j;
 
+    if (position + 4 > length || (source[position] != '.' && source[position] != 'f' && source[position] != 'h'
+                                    && source[position] != 'm' && source[position] != 't' && source[position] != 'w')
+                                || !z_islower(source[position + 1]) || !z_islower(source[position + 2])) {
+        return retval;
+    }
     for (i = 0; i < 27; i++) {
-        int latch = 0;
-        const int fraglen = ult_fraglens[i];
-        if (position + fraglen <= length) {
-            latch = 1;
-            for (j = 0; j < fraglen; j++) {
-                if (source[position + j] != ult_frags[i][j]) {
-                    latch = 0;
-                    break;
+        if (source[position] == ult_frags[i][0] && source[position + 1] == ult_frags[i][1]) {
+            int latch = 0;
+            const int fraglen = ult_fraglens[i];
+            if (position + fraglen <= length) {
+                latch = 1;
+                for (j = 2; j < fraglen; j++) {
+                    if (source[position + j] != ult_frags[i][j]) {
+                        latch = 0;
+                        break;
+                    }
                 }
             }
-        }
 
-        if (latch) {
-            retval = i;
+            if (latch) {
+                retval = i;
+            }
         }
     }
 

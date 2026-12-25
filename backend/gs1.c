@@ -480,6 +480,26 @@ static int gs1_hhmi(const unsigned char *data, int data_len, int offset, int min
     return 1;
 }
 
+/* Check for a time HHMI, allowing 4 nines to mean not specified */
+static int gs1_hhmi9999(const unsigned char *data, int data_len, int offset, int min, int max, int *p_err_no,
+            int *p_err_posn, char err_msg[50], const int length_only) {
+    const int orig_data_len = data_len;
+
+    data_len = data_len < offset ? 0 : data_len - offset;
+
+    if (data_len < min || (data_len && data_len < 4)) {
+        return 0;
+    }
+
+    if (!length_only && data_len) {
+        if (z_to_int(data + offset, 2) != 99 || z_to_int(data + offset + 2, 2) != 99) {
+            return gs1_hhmi(data, orig_data_len, offset, min, max, p_err_no, p_err_posn, err_msg, length_only);
+        }
+    }
+
+    return 1;
+}
+
 /* Check for a time HH (hours) */
 static int gs1_hh(const unsigned char *data, int data_len, int offset, int min, int max, int *p_err_no,
             int *p_err_posn, char err_msg[50], const int length_only) {

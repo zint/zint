@@ -58,7 +58,7 @@ static int gs1_n14_csum_gcppos2(const unsigned char *data,
             && gs1_gcppos2(data, data_len, 0, 14, 14, p_err_no, p_err_posn, err_msg, 0);
 }
 
-/* X..20 (Used by BATCH/LOT, SERIAL, CPV, PCN, GLN EXTENSION COMPONENT, SHIP TO POST, RTN TO POST, REFURB LOT, ...) */
+/* X..20 (Used by BATCH/LOT, SERIAL, PVN, PCN, GLN EXTENSION COMPONENT, SHIP TO POST, RTN TO POST, REFURB LOT, ...) */
 static int gs1_x__20(const unsigned char *data,
             const int data_len, int *p_err_no, int *p_err_posn, char err_msg[50]) {
     return data_len >= 1 && data_len <= 20
@@ -74,7 +74,7 @@ static int gs1_n6_yymmd0(const unsigned char *data,
             && gs1_yymmd0(data, data_len, 0, 6, 6, p_err_no, p_err_posn, err_msg, 0);
 }
 
-/* N2 (Used by VARIANT) */
+/* N2 (Used by IVN) */
 static int gs1_n2(const unsigned char *data,
             const int data_len, int *p_err_no, int *p_err_posn, char err_msg[50]) {
     return data_len == 2
@@ -281,7 +281,7 @@ static int gs1_n10_latitude_n10_longitude(const unsigned char *data,
             && gs1_longitude(data, data_len, 10, 10, 10, p_err_no, p_err_posn, err_msg, 0);
 }
 
-/* N1,yesno (Used by DANGEROUS GOODS, AUTH TO LEAVE, SIG REQUIRED) */
+/* N1,yesno (Used by DANGEROUS GOODS, AUTH LEAVE, SIG REQUIRED) */
 static int gs1_n1_yesno(const unsigned char *data,
             const int data_len, int *p_err_no, int *p_err_posn, char err_msg[50]) {
     return data_len == 1
@@ -290,16 +290,16 @@ static int gs1_n1_yesno(const unsigned char *data,
             && gs1_yesno(data, data_len, 0, 1, 1, p_err_no, p_err_posn, err_msg, 0);
 }
 
-/* N6,yymmd0 N4,hhmi (Used by NOT BEF DEL DT, NOT AFT DEL DT) */
-static int gs1_n6_yymmd0_n4_hhmi(const unsigned char *data,
+/* N6,yymmd0 N4,hhmi9999 (Used by NBEF DEL DT, NAFT DEL DT) */
+static int gs1_n6_yymmd0_n4_hhmi9999(const unsigned char *data,
             const int data_len, int *p_err_no, int *p_err_posn, char err_msg[50]) {
     return data_len == 10
             && gs1_yymmd0(data, data_len, 0, 6, 6, p_err_no, p_err_posn, err_msg, 1 /*length_only*/)
-            && gs1_hhmi(data, data_len, 6, 4, 4, p_err_no, p_err_posn, err_msg, 1 /*length_only*/)
+            && gs1_hhmi9999(data, data_len, 6, 4, 4, p_err_no, p_err_posn, err_msg, 1 /*length_only*/)
             && gs1_numeric(data, data_len, 0, 6, 6, p_err_no, p_err_posn, err_msg)
             && gs1_yymmd0(data, data_len, 0, 6, 6, p_err_no, p_err_posn, err_msg, 0)
             && gs1_numeric(data, data_len, 6, 4, 4, p_err_no, p_err_posn, err_msg)
-            && gs1_hhmi(data, data_len, 6, 4, 4, p_err_no, p_err_posn, err_msg, 0);
+            && gs1_hhmi9999(data, data_len, 6, 4, 4, p_err_no, p_err_posn, err_msg, 0);
 }
 
 /* N6,yymmdd (Used by REL DATE, FIRST FREEZE DATE) */
@@ -311,7 +311,7 @@ static int gs1_n6_yymmdd(const unsigned char *data,
             && gs1_yymmdd(data, data_len, 0, 6, 6, p_err_no, p_err_posn, err_msg, 0);
 }
 
-/* N6 [X1],hyphen (Used by MAX TEMP F., MAX TEMP C., MIN TEMP F., MIN TEMP C.) */
+/* N6 [X1],hyphen (Used by MAX TEMP F, MAX TEMP C, MIN TEMP F, MIN TEMP C) */
 static int gs1_n6__x1__hyphen(const unsigned char *data,
             const int data_len, int *p_err_no, int *p_err_posn, char err_msg[50]) {
     return data_len >= 6 && data_len <= 7
@@ -423,7 +423,7 @@ static int gs1_x__4_packagetype(const unsigned char *data,
             && gs1_packagetype(data, data_len, 0, 1, 4, p_err_no, p_err_posn, err_msg, 0);
 }
 
-/* X2 X..28 (Used by CERT # 1, CERT # 2, CERT # 3, CERT # 4, CERT # 5, CERT # 6, CERT # 7, CERT # 8, CERT # 9, ...) */
+/* X2 X..28 (Used by CERT # 0, CERT # 1, CERT # 2, CERT # 3, CERT # 4, CERT # 5, CERT # 6, CERT # 7, CERT # 8, ...) */
 static int gs1_x2_x__28(const unsigned char *data,
             const int data_len, int *p_err_no, int *p_err_posn, char err_msg[50]) {
     return data_len >= 3 && data_len <= 30
@@ -887,7 +887,7 @@ static int gs1_lint(const int ai, const unsigned char *data, const int data_len,
             return gs1_n1_yesno(data, data_len, p_err_no, p_err_posn, err_msg);
         }
         if (ai == 4324 || ai == 4325) {
-            return gs1_n6_yymmd0_n4_hhmi(data, data_len, p_err_no, p_err_posn, err_msg);
+            return gs1_n6_yymmd0_n4_hhmi9999(data, data_len, p_err_no, p_err_posn, err_msg);
         }
         if (ai == 4326) {
             return gs1_n6_yymmdd(data, data_len, p_err_no, p_err_posn, err_msg);

@@ -2077,543 +2077,546 @@ static void test_gs1_lint(const testCtx *const p_ctx) {
         /*157*/ { -1, "[7250]30000229", ZINT_WARN_NONCOMPLIANT, "725030000229", "261: AI (7250) data position 7: Invalid day '29'" }, /* yyyymmdd */
         /*158*/ { -1, "[7250]20240930", 0, "725020240930", "" }, /* yyyymmdd */
         /*159*/ { -1, "[7250]20240931", ZINT_WARN_NONCOMPLIANT, "725020240931", "261: AI (7250) data position 7: Invalid day '31'" }, /* yyyymmdd */
-        /*160*/ { -1, "[4324]1212310000", 0, "43241212310000", "" }, /* hh,mm */
-        /*161*/ { -1, "[4324]1212312359", 0, "43241212312359", "" }, /* hh,mm */
-        /*162*/ { -1, "[4324]1212312400", ZINT_WARN_NONCOMPLIANT, "43241212312400", "261: AI (4324) data position 7: Invalid hour of day '24'" }, /* hh,mm */
-        /*163*/ { -1, "[4324]1212312360", ZINT_WARN_NONCOMPLIANT, "43241212312360", "261: AI (4324) data position 9: Invalid minutes in the hour '60'" }, /* hh,mm */
-        /*164*/ { -1, "[8008]121231000000", 0, "8008121231000000", "" }, /* hh,mm,ss */
-        /*165*/ { -1, "^8008121231000000", 0, "8008121231000000", "" }, /* hh,mm,ss */
-        /*166*/ { GS1RAW_MODE, "8008121231000000", 0, "8008121231000000", "" }, /* hh,mm,ss */
-        /*167*/ { -1, "[8008]1212310000", 0, "80081212310000", "" }, /* hh,mm[,ss] */
-        /*168*/ { -1, "[8008]12123100", 0, "800812123100", "" }, /* hh[,mm,ss] */
-        /*169*/ { -1, "[8008]12123123", 0, "800812123123", "" }, /* hh[,mm,ss] */
-        /*170*/ { -1, "[8008]12123124", ZINT_WARN_NONCOMPLIANT, "800812123124", "261: AI (8008) data position 7: Invalid hour of day '24'" }, /* hh[,mm,ss] */
-        /*171*/ { -1, "[8008]1212312359", 0, "80081212312359", "" }, /* hh,mm[,ss] */
-        /*172*/ { -1, "[8008]1212312360", ZINT_WARN_NONCOMPLIANT, "80081212312360", "261: AI (8008) data position 9: Invalid minutes in the hour '60'" }, /* hh,mm[,ss] */
-        /*173*/ { -1, "[8008]121231235959", 0, "8008121231235959", "" }, /* hh,mm,ss */
-        /*174*/ { -1, "[8008]121231235960", ZINT_WARN_NONCOMPLIANT, "8008121231235960", "261: AI (8008) data position 11: Invalid seconds in the minute '60'" }, /* hh,mm,ss */
-        /*175*/ { -1, "[422]004", 0, "422004", "" }, /* iso3166 */
-        /*176*/ { -1, "^422004", 0, "422004", "" }, /* iso3166 */
-        /*177*/ { GS1RAW_MODE, "422004", 0, "422004", "" }, /* iso3166 */
-        /*178*/ { -1, "[422]894", 0, "422894", "" }, /* iso3166 */
-        /*179*/ { -1, "[422]00", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
-        /*180*/ { -1, "^42200", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 2" }, /* iso3166 */
-        /*181*/ { GS1RAW_MODE, "42200", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
-        /*182*/ { -1, "[422]0A", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
-        /*183*/ { -1, "^4220A", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 2" }, /* iso3166 */
-        /*184*/ { GS1RAW_MODE, "4220A", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
-        /*185*/ { -1, "[422]003", ZINT_WARN_NONCOMPLIANT, "422003", "261: AI (422) data position 1: Unknown country code '003'" }, /* iso3166 */
-        /*186*/ { -1, "^422003", ZINT_WARN_NONCOMPLIANT, "422003", "261: AI (422) data position 1: Unknown country code '003'" }, /* iso3166 */
-        /*187*/ { GS1RAW_MODE, "422003", ZINT_WARN_NONCOMPLIANT, "422003", "261: AI (422) data position 1: Unknown country code '003'" }, /* iso3166 */
-        /*188*/ { -1, "[422]895", ZINT_WARN_NONCOMPLIANT, "422895", "261: AI (422) data position 1: Unknown country code '895'" }, /* iso3166 */
-        /*189*/ { -1, "[422]999", ZINT_WARN_NONCOMPLIANT, "422999", "261: AI (422) data position 1: Unknown country code '999'" }, /* iso3166 */
-        /*190*/ { -1, "[423]004", 0, "423004", "" }, /* iso3166list */
-        /*191*/ { -1, "[423]004894", 0, "423004894", "" }, /* iso3166list */
-        /*192*/ { -1, "[423]004894004", 0, "423004894004", "" }, /* iso3166list */
-        /*193*/ { -1, "[423]004894004894", 0, "423004894004894", "" }, /* iso3166list */
-        /*194*/ { -1, "[423]004894004894004", 0, "423004894004894004", "" }, /* iso3166list */
-        /*195*/ { -1, "[423]004894004894004894", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*196*/ { -1, "[423]123894004894004894", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*197*/ { -1, "[423]A04894004894004894", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*198*/ { -1, "[423]00489400489400489", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*199*/ { -1, "[423]0048940048940048", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*200*/ { -1, "[423]00489400489400", ZINT_WARN_NONCOMPLIANT, "42300489400489400", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*201*/ { -1, "[423]0048940048940", ZINT_WARN_NONCOMPLIANT, "4230048940048940", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*202*/ { -1, "[423]00489400489", ZINT_WARN_NONCOMPLIANT, "42300489400489", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*203*/ { -1, "[423]0048940048", ZINT_WARN_NONCOMPLIANT, "4230048940048", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*204*/ { -1, "[423]00489400", ZINT_WARN_NONCOMPLIANT, "42300489400", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*205*/ { -1, "[423]0048940", ZINT_WARN_NONCOMPLIANT, "4230048940", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*206*/ { -1, "[423]00489", ZINT_WARN_NONCOMPLIANT, "42300489", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*207*/ { -1, "[423]0048", ZINT_WARN_NONCOMPLIANT, "4230048", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*208*/ { -1, "[423]00", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*209*/ { -1, "[423]0", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
-        /*210*/ { -1, "[423]004894004894003", ZINT_WARN_NONCOMPLIANT, "423004894004894003", "261: AI (423) data position 13: Unknown country code '003'" }, /* iso3166list */
-        /*211*/ { -1, "[423]004894004895004", ZINT_WARN_NONCOMPLIANT, "423004894004895004", "261: AI (423) data position 10: Unknown country code '895'" }, /* iso3166list */
-        /*212*/ { -1, "[423]004894004999004", ZINT_WARN_NONCOMPLIANT, "423004894004999004", "261: AI (423) data position 10: Unknown country code '999'" }, /* iso3166list */
-        /*213*/ { -1, "[423]004894005894004", ZINT_WARN_NONCOMPLIANT, "423004894005894004", "261: AI (423) data position 7: Unknown country code '005'" }, /* iso3166list */
-        /*214*/ { -1, "[423]004893004894004", ZINT_WARN_NONCOMPLIANT, "423004893004894004", "261: AI (423) data position 4: Unknown country code '893'" }, /* iso3166list */
-        /*215*/ { -1, "[423]004999004894004", ZINT_WARN_NONCOMPLIANT, "423004999004894004", "261: AI (423) data position 4: Unknown country code '999'" }, /* iso3166list */
-        /*216*/ { -1, "[423]003894004894004", ZINT_WARN_NONCOMPLIANT, "423003894004894004", "261: AI (423) data position 1: Unknown country code '003'" }, /* iso3166list */
-        /*217*/ { -1, "[423]004894004433", ZINT_WARN_NONCOMPLIANT, "423004894004433", "261: AI (423) data position 10: Unknown country code '433'" }, /* iso3166list */
-        /*218*/ { -1, "[423]004894435894", ZINT_WARN_NONCOMPLIANT, "423004894435894", "261: AI (423) data position 7: Unknown country code '435'" }, /* iso3166list */
-        /*219*/ { -1, "[423]004433004894", ZINT_WARN_NONCOMPLIANT, "423004433004894", "261: AI (423) data position 4: Unknown country code '433'" }, /* iso3166list */
-        /*220*/ { -1, "[423]432894004894", ZINT_WARN_NONCOMPLIANT, "423432894004894", "261: AI (423) data position 1: Unknown country code '432'" }, /* iso3166list */
-        /*221*/ { -1, "[423]004894003", ZINT_WARN_NONCOMPLIANT, "423004894003", "261: AI (423) data position 7: Unknown country code '003'" }, /* iso3166list */
-        /*222*/ { -1, "[423]004895004", ZINT_WARN_NONCOMPLIANT, "423004895004", "261: AI (423) data position 4: Unknown country code '895'" }, /* iso3166list */
-        /*223*/ { -1, "[423]004999004", ZINT_WARN_NONCOMPLIANT, "423004999004", "261: AI (423) data position 4: Unknown country code '999'" }, /* iso3166list */
-        /*224*/ { -1, "[423]003894004", ZINT_WARN_NONCOMPLIANT, "423003894004", "261: AI (423) data position 1: Unknown country code '003'" }, /* iso3166list */
-        /*225*/ { -1, "[423]004999", ZINT_WARN_NONCOMPLIANT, "423004999", "261: AI (423) data position 4: Unknown country code '999'" }, /* iso3166list */
-        /*226*/ { -1, "[423]000894", ZINT_WARN_NONCOMPLIANT, "423000894", "261: AI (423) data position 1: Unknown country code '000'" }, /* iso3166list */
-        /*227*/ { -1, "[423]003", ZINT_WARN_NONCOMPLIANT, "423003", "261: AI (423) data position 1: Unknown country code '003'" }, /* iso3166list */
-        /*228*/ { -1, "[7030]999A", 0, "7030999A", "" }, /* iso3166999 */
-        /*229*/ { -1, "[7030]894A", 0, "7030894A", "" }, /* iso3166999 */
-        /*230*/ { -1, "[7030]004A", 0, "7030004A", "" }, /* iso3166999 */
-        /*231*/ { -1, "[7030]004", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (7030) at position 1" }, /* iso3166999 */
-        /*232*/ { -1, "[7030]04", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (7030) at position 1" }, /* iso3166999 */
-        /*233*/ { -1, "[7030]001A", ZINT_WARN_NONCOMPLIANT, "7030001A", "261: AI (7030) data position 1: Unknown country code '001'" }, /* iso3166999 */
-        /*234*/ { -1, "[7030]998A", ZINT_WARN_NONCOMPLIANT, "7030998A", "261: AI (7030) data position 1: Unknown country code '998'" }, /* iso3166999 */
-        /*235*/ { -1, "[7030]998A", ZINT_WARN_NONCOMPLIANT, "7030998A", "261: AI (7030) data position 1: Unknown country code '998'" }, /* iso3166999 */
-        /*236*/ { -1, "[4307]AD", 0, "4307AD", "" }, /* iso3166alpha2 */
-        /*237*/ { -1, "[4307]AC", ZINT_WARN_NONCOMPLIANT, "4307AC", "261: AI (4307) data position 1: Unknown country code 'AC'" }, /* iso3166alpha2 */
-        /*238*/ { -1, "[3910]0081", 0, "39100081", "" }, /* iso4217 */
-        /*239*/ { -1, "[3910]9991", 0, "39109991", "" }, /* iso4217 */
-        /*240*/ { -1, "[3910]9971", 0, "39109971", "" }, /* iso4217 */
-        /*241*/ { -1, "[3910]9251", 0, "39109251", "" }, /* iso4217 */
-        /*242*/ { -1, "[3910]01", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (3910) at position 1" }, /* iso4217 */
-        /*243*/ { -1, "[3910]001", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (3910) at position 1" }, /* iso4217 */
-        /*244*/ { -1, "[3910]9981", ZINT_WARN_NONCOMPLIANT, "39109981", "261: AI (3910) data position 1: Unknown currency code '998'" }, /* iso4217 */
-        /*245*/ { -1, "[3910]0041", ZINT_WARN_NONCOMPLIANT, "39100041", "261: AI (3910) data position 1: Unknown currency code '004'" }, /* iso4217 */
-        /*246*/ { -1, "[3910]8941", ZINT_WARN_NONCOMPLIANT, "39108941", "261: AI (3910) data position 1: Unknown currency code '894'" }, /* iso4217 */
-        /*247*/ { -1, "[4300]%12", 0, "4300%12", "" }, /* pcenc */
-        /*248*/ { -1, "[4300]%1", ZINT_WARN_NONCOMPLIANT, "4300%1", "261: AI (4300) data position 1: Invalid % escape" }, /* pcenc */
-        /*249*/ { -1, "[4300]%", ZINT_WARN_NONCOMPLIANT, "4300%", "261: AI (4300) data position 1: Invalid % escape" }, /* pcenc */
-        /*250*/ { -1, "[4300]12%1212", 0, "430012%1212", "" }, /* pcenc */
-        /*251*/ { -1, "[4300]12%1G12", ZINT_WARN_NONCOMPLIANT, "430012%1G12", "261: AI (4300) data position 5: Invalid character for percent encoding" }, /* pcenc */
-        /*252*/ { -1, "[4308]ABCDEFGHIJKLMNOPQRSTUVWXYZ%+12", 0, "4308ABCDEFGHIJKLMNOPQRSTUVWXYZ%+12", "" }, /* no pcenc */
-        /*253*/ { -1, "[4308]ABCDEFGHIJKLMNOPQRSTUVWXYZ%+123", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (4308) at position 1" }, /* no pcenc */
-        /*254*/ { -1, "[4309]02790858483015297971", 0, "430902790858483015297971", "" }, /* latlong */
-        /*255*/ { -1, "[4309]18000000013015297971", ZINT_WARN_NONCOMPLIANT, "430918000000013015297971", "261: AI (4309) data position 10: Invalid latitude" }, /* latlong */
-        /*256*/ { -1, "[4309]02790858413600000001", ZINT_WARN_NONCOMPLIANT, "430902790858413600000001", "261: AI (4309) data position 20: Invalid longitude" }, /* latlong */
-        /*257*/ { -1, "[4321]1", 0, "43211", "" }, /* yesno */
-        /*258*/ { -1, "[4321]0", 0, "43210", "" }, /* yesno */
-        /*259*/ { -1, "[4321]2", ZINT_WARN_NONCOMPLIANT, "43212", "261: AI (4321) data position 1: Neither 0 nor 1 for yes or no" }, /* yesno */
-        /*260*/ { -1, "[4321]9", ZINT_WARN_NONCOMPLIANT, "43219", "261: AI (4321) data position 1: Neither 0 nor 1 for yes or no" }, /* yesno */
-        /*261*/ { -1, "[7040]1234", 0, "70401234", "" }, /* importeridx */
-        /*262*/ { -1, "[7040]123A", 0, "7040123A", "" }, /* importeridx */
-        /*263*/ { -1, "[7040]123Z", 0, "7040123Z", "" }, /* importeridx */
-        /*264*/ { -1, "[7040]123a", 0, "7040123a", "" }, /* importeridx */
-        /*265*/ { -1, "[7040]123z", 0, "7040123z", "" }, /* importeridx */
-        /*266*/ { -1, "[7040]123-", 0, "7040123-", "" }, /* importeridx */
-        /*267*/ { -1, "[7040]123_", 0, "7040123_", "" }, /* importeridx */
-        /*268*/ { -1, "[7040]123!", ZINT_WARN_NONCOMPLIANT, "7040123!", "261: AI (7040) data position 4: Invalid importer index '!'" }, /* importeridx */
-        /*269*/ { -1, "[7040]123/", ZINT_WARN_NONCOMPLIANT, "7040123/", "261: AI (7040) data position 4: Invalid importer index '/'" }, /* importeridx */
-        /*270*/ { -1, "[7040]123:", ZINT_WARN_NONCOMPLIANT, "7040123:", "261: AI (7040) data position 4: Invalid importer index ':'" }, /* importeridx */
-        /*271*/ { -1, "[7040]123?", ZINT_WARN_NONCOMPLIANT, "7040123?", "261: AI (7040) data position 4: Invalid importer index '?'" }, /* importeridx */
-        /*272*/ { -1, "[7241]01", 0, "724101", "" }, /* mediatype */
-        /*273*/ { -1, "[7241]10", 0, "724110", "" }, /* mediatype */
-        /*274*/ { -1, "[7241]80", 0, "724180", "" }, /* mediatype */
-        /*275*/ { -1, "[7241]99", 0, "724199", "" }, /* mediatype */
-        /*276*/ { -1, "[7241]00", ZINT_WARN_NONCOMPLIANT, "724100", "261: AI (7241) data position 3: Invalid AIDC media type" }, /* mediatype */
-        /*277*/ { -1, "[7241]11", ZINT_WARN_NONCOMPLIANT, "724111", "261: AI (7241) data position 3: Invalid AIDC media type" }, /* mediatype */
-        /*278*/ { -1, "[7241]79", ZINT_WARN_NONCOMPLIANT, "724179", "261: AI (7241) data position 3: Invalid AIDC media type" }, /* mediatype */
-        /*279*/ { -1, "[8001]12341234512311", 0, "800112341234512311", "" }, /* nonzero */
-        /*280*/ { -1, "[8001]00010000100100", 0, "800100010000100100", "" }, /* nonzero */
-        /*281*/ { -1, "[8001]00001234512311", ZINT_WARN_NONCOMPLIANT, "800100001234512311", "261: AI (8001) data position 1: Zero not permitted" }, /* nonzero */
-        /*282*/ { -1, "[8001]12340000012311", ZINT_WARN_NONCOMPLIANT, "800112340000012311", "261: AI (8001) data position 5: Zero not permitted" }, /* nonzero */
-        /*283*/ { -1, "[8001]00010000100011", ZINT_WARN_NONCOMPLIANT, "800100010000100011", "261: AI (8001) data position 10: Zero not permitted" }, /* nonzero */
-        /*284*/ { -1, "[8001]00010000100101", 0, "800100010000100101", "" }, /* winding */
-        /*285*/ { -1, "[8001]00010000100111", 0, "800100010000100111", "" }, /* winding */
-        /*286*/ { -1, "[8001]00010000100191", 0, "800100010000100191", "" }, /* winding */
-        /*287*/ { -1, "[8001]00010000100121", ZINT_WARN_NONCOMPLIANT, "800100010000100121", "261: AI (8001) data position 13: Invalid winding direction '2'" }, /* winding */
-        /*288*/ { -1, "[8001]00010000100131", ZINT_WARN_NONCOMPLIANT, "800100010000100131", "261: AI (8001) data position 13: Invalid winding direction '3'" }, /* winding */
-        /*289*/ { -1, "[8001]00010000100171", ZINT_WARN_NONCOMPLIANT, "800100010000100171", "261: AI (8001) data position 13: Invalid winding direction '7'" }, /* winding */
-        /*290*/ { -1, "[8001]00010000100181", ZINT_WARN_NONCOMPLIANT, "800100010000100181", "261: AI (8001) data position 13: Invalid winding direction '8'" }, /* winding */
-        /*291*/ { -1, "[8003]01234567890128", 0, "800301234567890128", "" }, /* zero */
-        /*292*/ { -1, "[8003]11234567890128", ZINT_WARN_NONCOMPLIANT, "800311234567890128", "261: AI (8003) data position 1: Zero is required" }, /* zero */
-        /*293*/ { -1, "[8003]91234567890128", ZINT_WARN_NONCOMPLIANT, "800391234567890128", "261: AI (8003) data position 1: Zero is required" }, /* zero */
-        /*294*/ { -1, "[8006]123456789012310101", 0, "8006123456789012310101", "" }, /* pieceoftotal */
-        /*295*/ { -1, "[8006]123456789012310199", 0, "8006123456789012310199", "" }, /* pieceoftotal */
-        /*296*/ { -1, "[8006]123456789012319999", 0, "8006123456789012319999", "" }, /* pieceoftotal */
-        /*297*/ { -1, "[8006]123456789012310001", ZINT_WARN_NONCOMPLIANT, "8006123456789012310001", "261: AI (8006) data position 15: Piece number cannot be zero" }, /* pieceoftotal */
-        /*298*/ { -1, "[8006]123456789012310100", ZINT_WARN_NONCOMPLIANT, "8006123456789012310100", "261: AI (8006) data position 15: Total number cannot be zero" }, /* pieceoftotal */
-        /*299*/ { -1, "[8006]123456789012310201", ZINT_WARN_NONCOMPLIANT, "8006123456789012310201", "261: AI (8006) data position 15: Piece number '02' exceeds total '01'" }, /* pieceoftotal */
-        /*300*/ { -1, "[8006]123456789012319998", ZINT_WARN_NONCOMPLIANT, "8006123456789012319998", "261: AI (8006) data position 15: Piece number '99' exceeds total '98'" }, /* pieceoftotal */
-        /*301*/ { -1, "[8007]GB82WEST12345698765432", 0, "8007GB82WEST12345698765432", "" }, /* iban */
-        /*302*/ { -1, "[8007]GB83WEST12345698765432", ZINT_WARN_NONCOMPLIANT, "8007GB83WEST12345698765432", "261: AI (8007) data position 3: Bad IBAN checksum '83', expected '82'" }, /* iban */
-        /*303*/ { -1, "[8007]BE71096123456769", 0, "8007BE71096123456769", "" }, /* iban */
-        /*304*/ { -1, "[8007]BE71096123456760", ZINT_WARN_NONCOMPLIANT, "8007BE71096123456760", "261: AI (8007) data position 3: Bad IBAN checksum '71', expected '23'" }, /* iban */
-        /*305*/ { -1, "[8007]BE01096123456760", ZINT_WARN_NONCOMPLIANT, "8007BE01096123456760", "261: AI (8007) data position 3: Bad IBAN checksum '01', expected '23'" }, /* iban */
-        /*306*/ { -1, "[8007]BE00096123456760", ZINT_WARN_NONCOMPLIANT, "8007BE00096123456760", "261: AI (8007) data position 3: Bad IBAN checksum '00', expected '23'" }, /* iban */
-        /*307*/ { -1, "[8007]LC14BOSL123456789012345678901234", 0, "8007LC14BOSL123456789012345678901234", "" }, /* iban */
-        /*308*/ { -1, "[8007]LC14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007LC14BOSL123456789012345678901230", "261: AI (8007) data position 3: Bad IBAN checksum '14', expected '25'" }, /* iban */
-        /*309*/ { -1, "[8007]A114BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007A114BOSL123456789012345678901230", "261: AI (8007) data position 1: Non-alphabetic IBAN country code 'A1'" }, /* iban */
-        /*310*/ { -1, "[8007]1A14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "80071A14BOSL123456789012345678901230", "261: AI (8007) data position 1: Non-alphabetic IBAN country code '1A'" }, /* iban */
-        /*311*/ { -1, "[8007]AA14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007AA14BOSL123456789012345678901230", "261: AI (8007) data position 1: Invalid IBAN country code 'AA'" }, /* iban */
-        /*312*/ { -1, "[8007]ZZ14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZZ14BOSL123456789012345678901230", "261: AI (8007) data position 1: Invalid IBAN country code 'ZZ'" }, /* iban */
-        /*313*/ { -1, "[8007]ZW33BOSL123456789012345678901230", 0, "8007ZW33BOSL123456789012345678901230", "" }, /* iban */
-        /*314*/ { -1, "[8007]ZWA3BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZWA3BOSL123456789012345678901230", "261: AI (8007) data position 3: Non-numeric IBAN checksum 'A3'" }, /* iban */
-        /*315*/ { -1, "[8007]ZW3ABOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZW3ABOSL123456789012345678901230", "261: AI (8007) data position 3: Non-numeric IBAN checksum '3A'" }, /* iban */
-        /*316*/ { -1, "[8007]ZW33bOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZW33bOSL123456789012345678901230", "261: AI (8007) data position 5: Invalid IBAN character 'b'" }, /* iban */
-        /*317*/ { -1, "[8007]GB98", ZINT_WARN_NONCOMPLIANT, "8007GB98", "259: Invalid data length for AI (8007) at position 1" }, /* iban */
-        /*318*/ { -1, "[8007]FR7630006000011234567890189", 0, "8007FR7630006000011234567890189", "" }, /* iban */
-        /*319*/ { -1, "[8007]DE91100000000123456789", 0, "8007DE91100000000123456789", "" }, /* iban */
-        /*320*/ { -1, "[8007]GR9608100010000001234567890", 0, "8007GR9608100010000001234567890", "" }, /* iban */
-        /*321*/ { -1, "[8007]MU43BOMM0101123456789101000MUR", 0, "8007MU43BOMM0101123456789101000MUR", "" }, /* iban */
-        /*322*/ { -1, "[8007]PL10105000997603123456789123", 0, "8007PL10105000997603123456789123", "" }, /* iban */
-        /*323*/ { -1, "[8007]RO09BCYP0000001234567890", 0, "8007RO09BCYP0000001234567890", "" }, /* iban */
-        /*324*/ { -1, "[8007]SA4420000001234567891234", 0, "8007SA4420000001234567891234", "" }, /* iban */
-        /*325*/ { -1, "[8007]ES7921000813610123456789", 0, "8007ES7921000813610123456789", "" }, /* iban */
-        /*326*/ { -1, "[8007]CH5604835012345678009", 0, "8007CH5604835012345678009", "" }, /* iban */
-        /*327*/ { -1, "[8007]GB98MIDL07009312345678", 0, "8007GB98MIDL07009312345678", "" }, /* iban */
-        /*328*/ { -1, "[8011]1", 0, "80111", "" }, /* nozeroprefix */
-        /*329*/ { -1, "[8011]11", 0, "801111", "" }, /* nozeroprefix */
-        /*330*/ { -1, "[8011]0", 0, "80110", "" }, /* nozeroprefix */
-        /*331*/ { -1, "[8011]01", ZINT_WARN_NONCOMPLIANT, "801101", "261: AI (8011) data position 1: Zero prefix is not permitted" }, /* nozeroprefix */
-        /*332*/ { -1, "[8110]106141416543213150110120", 0, "8110106141416543213150110120", "" }, /* couponcode (first part of NACAG Appendix C: Example 1 - see test_rss.c test_examples) */
-        /*333*/ { -1, "[8110]012345612345610104123", 0, "8110012345612345610104123", "" }, /* couponcode */
-        /*334*/ { -1, "[8110]01234561234561010412", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412", "259: Invalid data length for AI (8110) at position 1" }, /* couponcode */
-        /*335*/ { -1, "[8110]12345678901234567890", ZINT_WARN_NONCOMPLIANT, "811012345678901234567890", "259: Invalid data length for AI (8110) at position 1" }, /* couponcode */
-        /*336*/ { -1, "[8110]712345612345610104123", ZINT_WARN_NONCOMPLIANT, "8110712345612345610104123", "261: AI (8110) data position 1: Invalid Primary GS1 Co. Prefix VLI '7'" }, /* couponcode */
-        /*337*/ { -1, "[8110]A12345612345610104123", ZINT_WARN_NONCOMPLIANT, "8110A12345612345610104123", "261: AI (8110) data position 1: Non-numeric Primary GS1 Co. Prefix VLI 'A'" }, /* couponcode */
-        /*338*/ { -1, "[8110]012345A12345610104123", ZINT_WARN_NONCOMPLIANT, "8110012345A12345610104123", "261: AI (8110) data position 7: Non-numeric Primary GS1 Co. Prefix 'A'" }, /* couponcode */
-        /*339*/ { -1, "[8110]012345612345A10104123", ZINT_WARN_NONCOMPLIANT, "8110012345612345A10104123", "261: AI (8110) data position 8: Non-numeric Offer Code" }, /* couponcode */
-        /*340*/ { -1, "[8110]012345612345600104123", ZINT_WARN_NONCOMPLIANT, "8110012345612345600104123", "261: AI (8110) data position 14: Invalid Save Value VLI '0'" }, /* couponcode */
-        /*341*/ { -1, "[8110]012345612345660104123", ZINT_WARN_NONCOMPLIANT, "8110012345612345660104123", "261: AI (8110) data position 14: Invalid Save Value VLI '6'" }, /* couponcode */
-        /*342*/ { -1, "[8110]01234561234561A104123", ZINT_WARN_NONCOMPLIANT, "811001234561234561A104123", "261: AI (8110) data position 15: Non-numeric Save Value 'A'" }, /* couponcode */
-        /*343*/ { -1, "[8110]012345612345610004123", ZINT_WARN_NONCOMPLIANT, "8110012345612345610004123", "261: AI (8110) data position 16: Invalid Primary Purch. Req. VLI '0'" }, /* couponcode */
-        /*344*/ { -1, "[8110]012345612345610604123", ZINT_WARN_NONCOMPLIANT, "8110012345612345610604123", "261: AI (8110) data position 16: Invalid Primary Purch. Req. VLI '6'" }, /* couponcode */
-        /*345*/ { -1, "[8110]0123456123456101A4123", ZINT_WARN_NONCOMPLIANT, "81100123456123456101A4123", "261: AI (8110) data position 17: Non-numeric Primary Purch. Req. 'A'" }, /* couponcode */
-        /*346*/ { -1, "[8110]012345612345621251234", ZINT_WARN_NONCOMPLIANT, "8110012345612345621251234", "261: AI (8110) data position 18: Primary Purch. Req. incomplete" }, /* couponcode */
-        /*347*/ { -1, "[8110]01234561234561010A123", ZINT_WARN_NONCOMPLIANT, "811001234561234561010A123", "261: AI (8110) data position 18: Non-numeric Primary Purch. Req. Code" }, /* couponcode */
-        /*348*/ { -1, "[8110]012345612345610106123", ZINT_WARN_NONCOMPLIANT, "8110012345612345610106123", "261: AI (8110) data position 18: Invalid Primary Purch. Req. Code '6'" }, /* couponcode */
-        /*349*/ { -1, "[8110]012345612345610212412", ZINT_WARN_NONCOMPLIANT, "8110012345612345610212412", "261: AI (8110) data position 20: Primary Purch. Family Code incomplete" }, /* couponcode */
-        /*350*/ { -1, "[8110]0123456123456103123412", ZINT_WARN_NONCOMPLIANT, "81100123456123456103123412", "261: AI (8110) data position 21: Primary Purch. Family Code incomplete" }, /* couponcode */
-        /*351*/ { -1, "[8110]0123456123456103123412A", ZINT_WARN_NONCOMPLIANT, "81100123456123456103123412A", "261: AI (8110) data position 21: Non-numeric Primary Purch. Family Code" }, /* couponcode */
-        /*352*/ { -1, "[8110]01234561234561031234123", 0, "811001234561234561031234123", "" }, /* couponcode */
-        /*353*/ { -1, "[8110]612345678901212345651", ZINT_WARN_NONCOMPLIANT, "8110612345678901212345651", "261: AI (8110) data position 21: Save Value incomplete" }, /* couponcode */
-        /*354*/ { -1, "[8110]6123456789012123456512345", ZINT_WARN_NONCOMPLIANT, "81106123456789012123456512345", "261: AI (8110) data position 26: Primary Purch. Req. VLI missing" }, /* couponcode */
-        /*355*/ { -1, "[8110]61234567890121234565123455123454123", 0, "811061234567890121234565123455123454123", "" }, /* couponcode */
-        /*356*/ { -1, "[8110]61234567890121234565123455123454123A", ZINT_WARN_NONCOMPLIANT, "811061234567890121234565123455123454123A", "261: AI (8110) data position 36: Non-numeric Data Field 'A'" }, /* couponcode */
-        /*357*/ { -1, "[8110]612345678901212345651234551234541237", ZINT_WARN_NONCOMPLIANT, "8110612345678901212345651234551234541237", "261: AI (8110) data position 36: Invalid Data Field '7'" }, /* couponcode */
-        /*358*/ { -1, "[8110]612345678901212345651234551234541238", ZINT_WARN_NONCOMPLIANT, "8110612345678901212345651234551234541238", "261: AI (8110) data position 36: Invalid Data Field '8'" }, /* couponcode */
-        /*359*/ { -1, "[8110]0123456123456101041231", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231", "261: AI (8110) data position 23: Add. Purch. Rules Code incomplete" }, /* couponcode */
-        /*360*/ { -1, "[8110]0123456123456101041231A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231A", "261: AI (8110) data position 23: Non-numeric Add. Purch. Rules Code" }, /* couponcode */
-        /*361*/ { -1, "[8110]01234561234561010412314", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412314", "261: AI (8110) data position 23: Invalid Add. Purch. Rules Code '4'" }, /* couponcode */
-        /*362*/ { -1, "[8110]01234561234561010412313", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313", "261: AI (8110) data position 24: 2nd Purch. Req. VLI missing" }, /* couponcode */
-        /*363*/ { -1, "[8110]01234561234561010412313A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313A", "261: AI (8110) data position 24: Non-numeric 2nd Purch. Req. VLI 'A'" }, /* couponcode */
-        /*364*/ { -1, "[8110]012345612345610104123130", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123130", "261: AI (8110) data position 24: Invalid 2nd Purch. Req. VLI '0'" }, /* couponcode */
-        /*365*/ { -1, "[8110]012345612345610104123131", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123131", "261: AI (8110) data position 25: 2nd Purch. Req. incomplete" }, /* couponcode */
-        /*366*/ { -1, "[8110]012345612345610104123131A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123131A", "261: AI (8110) data position 25: Non-numeric 2nd Purch. Req. 'A'" }, /* couponcode */
-        /*367*/ { -1, "[8110]0123456123456101041231310", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231310", "261: AI (8110) data position 26: 2nd Purch. Req. Code incomplete" }, /* couponcode */
-        /*368*/ { -1, "[8110]0123456123456101041231310A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231310A", "261: AI (8110) data position 26: Non-numeric 2nd Purch. Req. Code" }, /* couponcode */
-        /*369*/ { -1, "[8110]01234561234561010412313108", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313108", "261: AI (8110) data position 26: Invalid 2nd Purch. Req. Code '8'" }, /* couponcode */
-        /*370*/ { -1, "[8110]01234561234561010412313100", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100", "261: AI (8110) data position 27: 2nd Purch. Family Code incomplete" }, /* couponcode */
-        /*371*/ { -1, "[8110]01234561234561010412313100123", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100123", "261: AI (8110) data position 30: 2nd Purch. GS1 Co. Prefix VLI missing" }, /* couponcode */
-        /*372*/ { -1, "[8110]01234561234561010412313100123A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100123A", "261: AI (8110) data position 30: Non-numeric 2nd Purch. GS1 Co. Prefix VLI 'A'" }, /* couponcode */
-        /*373*/ { -1, "[8110]012345612345610104123131001239", 0, "8110012345612345610104123131001239", "" }, /* couponcode */
-        /*374*/ { -1, "[8110]01234561234561010412313100123012345", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100123012345", "261: AI (8110) data position 31: 2nd Purch. GS1 Co. Prefix incomplete" }, /* couponcode */
-        /*375*/ { -1, "[8110]0123456123456101041231310012311234567", 0, "81100123456123456101041231310012311234567", "" }, /* couponcode */
-        /*376*/ { -1, "[8110]0123456123456101041232", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232", "261: AI (8110) data position 23: 3rd Purch. Req. VLI missing" }, /* couponcode */
-        /*377*/ { -1, "[8110]0123456123456101041232A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232A", "261: AI (8110) data position 23: Non-numeric 3rd Purch. Req. VLI 'A'" }, /* couponcode */
-        /*378*/ { -1, "[8110]01234561234561010412326", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412326", "261: AI (8110) data position 23: Invalid 3rd Purch. Req. VLI '6'" }, /* couponcode */
-        /*379*/ { -1, "[8110]01234561234561010412321", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412321", "261: AI (8110) data position 24: 3rd Purch. Req. incomplete" }, /* couponcode */
-        /*380*/ { -1, "[8110]012345612345610104123210", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123210", "261: AI (8110) data position 25: 3rd Purch. Req. Code incomplete" }, /* couponcode */
-        /*381*/ { -1, "[8110]0123456123456101041232105", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232105", "261: AI (8110) data position 25: Invalid 3rd Purch. Req. Code '5'" }, /* couponcode */
-        /*382*/ { -1, "[8110]0123456123456101041232104", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104", "261: AI (8110) data position 26: 3rd Purch. Family Code incomplete" }, /* couponcode */
-        /*383*/ { -1, "[8110]012345612345610104123210412A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123210412A", "261: AI (8110) data position 26: Non-numeric 3rd Purch. Family Code" }, /* couponcode */
-        /*384*/ { -1, "[8110]0123456123456101041232104123", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123", "261: AI (8110) data position 29: 3rd Purch. GS1 Co. Prefix VLI missing" }, /* couponcode */
-        /*385*/ { -1, "[8110]01234561234561010412321041230", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412321041230", "261: AI (8110) data position 30: 3rd Purch. GS1 Co. Prefix incomplete" }, /* couponcode */
-        /*386*/ { -1, "[8110]0123456123456101041232104123A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123A", "261: AI (8110) data position 29: Non-numeric 3rd Purch. GS1 Co. Prefix VLI 'A'" }, /* couponcode */
-        /*387*/ { -1, "[8110]0123456123456101041232104123012345", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123012345", "261: AI (8110) data position 30: 3rd Purch. GS1 Co. Prefix incomplete" }, /* couponcode */
-        /*388*/ { -1, "[8110]0123456123456101041232104123012345A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123012345A", "261: AI (8110) data position 35: Non-numeric 3rd Purch. GS1 Co. Prefix 'A'" }, /* couponcode */
-        /*389*/ { -1, "[8110]01234561234561010412321041230123456", 0, "811001234561234561010412321041230123456", "" }, /* couponcode */
-        /*390*/ { -1, "[8110]0123456123456101041233", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041233", "261: AI (8110) data position 23: Expiration Date incomplete" }, /* couponcode */
-        /*391*/ { -1, "[8110]01234561234561010412332012", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412332012", "261: AI (8110) data position 23: Expiration Date incomplete" }, /* couponcode */
-        /*392*/ { -1, "[8110]012345612345610104123320123A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123320123A", "261: AI (8110) data position 23: Non-numeric Expiration Date" }, /* couponcode */
-        /*393*/ { -1, "[8110]0123456123456101041233201232", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041233201232", "261: AI (8110) data position 27: Invalid day '32'" }, /* couponcode */
-        /*394*/ { -1, "[8110]0123456123456101041233200031", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041233200031", "261: AI (8110) data position 25: Invalid month '00'" }, /* couponcode */
-        /*395*/ { -1, "[8110]0123456123456101041233201231", 0, "81100123456123456101041233201231", "" }, /* couponcode */
-        /*396*/ { -1, "[8110]0123456123456101041234", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041234", "261: AI (8110) data position 23: Start Date incomplete" }, /* couponcode */
-        /*397*/ { -1, "[8110]01234561234561010412342012", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412342012", "261: AI (8110) data position 23: Start Date incomplete" }, /* couponcode */
-        /*398*/ { -1, "[8110]012345612345610104123420123A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123420123A", "261: AI (8110) data position 23: Non-numeric Start Date" }, /* couponcode */
-        /*399*/ { -1, "[8110]0123456123456101041234200230", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041234200230", "261: AI (8110) data position 27: Invalid day '30'" }, /* couponcode */
-        /*400*/ { -1, "[8110]0123456123456101041234201329", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041234201329", "261: AI (8110) data position 25: Invalid month '13'" }, /* couponcode */
-        /*401*/ { -1, "[8110]0123456123456101041234200229", 0, "81100123456123456101041234200229", "" }, /* couponcode */
-        /*402*/ { -1, "[8110]0123456123456101041235", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235", "261: AI (8110) data position 23: Serial Number VLI missing" }, /* couponcode */
-        /*403*/ { -1, "[8110]0123456123456101041235A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235A", "261: AI (8110) data position 23: Non-numeric Serial Number VLI 'A'" }, /* couponcode */
-        /*404*/ { -1, "[8110]01234561234561010412350", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412350", "261: AI (8110) data position 24: Serial Number incomplete" }, /* couponcode */
-        /*405*/ { -1, "[8110]0123456123456101041235012345", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235012345", "261: AI (8110) data position 24: Serial Number incomplete" }, /* couponcode */
-        /*406*/ { -1, "[8110]0123456123456101041235912345678901234", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235912345678901234", "261: AI (8110) data position 24: Serial Number incomplete" }, /* couponcode */
-        /*407*/ { -1, "[8110]0123456123456101041235912345678901234A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235912345678901234A", "261: AI (8110) data position 38: Non-numeric Serial Number 'A'" }, /* couponcode */
-        /*408*/ { -1, "[8110]01234561234561010412359123456789012345", 0, "811001234561234561010412359123456789012345", "" }, /* couponcode */
-        /*409*/ { -1, "[8110]0123456123456101041236", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041236", "261: AI (8110) data position 23: Retailer ID VLI missing" }, /* couponcode */
-        /*410*/ { -1, "[8110]0123456123456101041236A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041236A", "261: AI (8110) data position 23: Non-numeric Retailer ID VLI 'A'" }, /* couponcode */
-        /*411*/ { -1, "[8110]01234561234561010412360", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412360", "261: AI (8110) data position 23: Invalid Retailer ID VLI '0'" }, /* couponcode */
-        /*412*/ { -1, "[8110]01234561234561010412368", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412368", "261: AI (8110) data position 23: Invalid Retailer ID VLI '8'" }, /* couponcode */
-        /*413*/ { -1, "[8110]01234561234561010412361", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412361", "261: AI (8110) data position 24: Retailer ID incomplete" }, /* couponcode */
-        /*414*/ { -1, "[8110]01234561234561010412361123456", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412361123456", "261: AI (8110) data position 24: Retailer ID incomplete" }, /* couponcode */
-        /*415*/ { -1, "[8110]01234561234561010412361123456A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412361123456A", "261: AI (8110) data position 30: Non-numeric Retailer ID 'A'" }, /* couponcode */
-        /*416*/ { -1, "[8110]012345612345610104123671234567890123", 0, "8110012345612345610104123671234567890123", "" }, /* couponcode */
-        /*417*/ { -1, "[8110]0123456123456101041239", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239", "261: AI (8110) data position 23: Save Value Code incomplete" }, /* couponcode */
-        /*418*/ { -1, "[8110]0123456123456101041239A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239A", "261: AI (8110) data position 23: Non-numeric Save Value Code" }, /* couponcode */
-        /*419*/ { -1, "[8110]01234561234561010412393", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412393", "261: AI (8110) data position 23: Invalid Save Value Code '3'" }, /* couponcode */
-        /*420*/ { -1, "[8110]01234561234561010412394", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412394", "261: AI (8110) data position 23: Invalid Save Value Code '4'" }, /* couponcode */
-        /*421*/ { -1, "[8110]01234561234561010412397", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412397", "261: AI (8110) data position 23: Invalid Save Value Code '7'" }, /* couponcode */
-        /*422*/ { -1, "[8110]01234561234561010412390", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412390", "261: AI (8110) data position 24: Save Value Applies To incomplete" }, /* couponcode */
-        /*423*/ { -1, "[8110]01234561234561010412390A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412390A", "261: AI (8110) data position 24: Non-numeric Save Value Applies To" }, /* couponcode */
-        /*424*/ { -1, "[8110]012345612345610104123903", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123903", "261: AI (8110) data position 24: Invalid Save Value Applies To '3'" }, /* couponcode */
-        /*425*/ { -1, "[8110]012345612345610104123902", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123902", "261: AI (8110) data position 25: Store Coupon Flag incomplete" }, /* couponcode */
-        /*426*/ { -1, "[8110]012345612345610104123902A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123902A", "261: AI (8110) data position 25: Non-numeric Store Coupon Flag" }, /* couponcode */
-        /*427*/ { -1, "[8110]0123456123456101041239029", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239029", "261: AI (8110) data position 26: Don't Multiply Flag incomplete" }, /* couponcode */
-        /*428*/ { -1, "[8110]0123456123456101041239029A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239029A", "261: AI (8110) data position 26: Non-numeric Don't Multiply Flag" }, /* couponcode */
-        /*429*/ { -1, "[8110]01234561234561010412390292", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412390292", "261: AI (8110) data position 26: Invalid Don't Multiply Flag '2'" }, /* couponcode */
-        /*430*/ { -1, "[8110]01234561234561010412390291", 0, "811001234561234561010412390291", "" }, /* couponcode */
-        /*431*/ { -1, "[8110]177777776666663100120444101105551888888821109991222222232012314200601522345678961345678990000", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (8110) at position 1" }, /* couponcode (example from GS1 AI (8112) Coupon Data Specifications Appendix A: AI (8110) vs AI (8112)) */
-        /*432*/ { -1, "[8110]177777776666663100120444101105551888888821109991222222232012314200601", 0, "8110177777776666663100120444101105551888888821109991222222232012314200601", "" }, /* couponcode */
-        /*433*/ { -1, "[8112]017777777666666223456789", 0, "8112017777777666666223456789", "" }, /* couponposoffer (example from GS1 AI (8112) Coupon Data Specifications Appendix A: AI (8110) vs AI (8112)) */
-        /*434*/ { -1, "[8112]001234561234560123456", 0, "8112001234561234560123456", "" }, /* couponposoffer */
-        /*435*/ { -1, "[8112]00123456123456012345", ZINT_WARN_NONCOMPLIANT, "811200123456123456012345", "259: Invalid data length for AI (8112) at position 1" }, /* couponposoffer */
-        /*436*/ { -1, "[8112]0012345612345601234561", ZINT_WARN_NONCOMPLIANT, "81120012345612345601234561", "261: AI (8112) data position 22: Reserved trailing characters" }, /* couponposoffer */
-        /*437*/ { -1, "[8112]061234567890121234569123456789012345", 0, "8112061234567890121234569123456789012345", "" }, /* couponposoffer */
-        /*438*/ { -1, "[8112]0612345678901212345691234567890123456", ZINT_WARN_NONCOMPLIANT, "81120612345678901212345691234567890123456", "259: Invalid data length for AI (8112) at position 1" }, /* couponposoffer */
-        /*439*/ { -1, "[8112]06123456789012123456912345678901234A", ZINT_WARN_NONCOMPLIANT, "811206123456789012123456912345678901234A", "261: AI (8112) data position 36: Non-numeric Serial Number 'A'" }, /* couponposoffer */
-        /*440*/ { -1, "[8112]06123456789012123456912345678901234", ZINT_WARN_NONCOMPLIANT, "811206123456789012123456912345678901234", "261: AI (8112) data position 22: Serial Number incomplete" }, /* couponposoffer */
-        /*441*/ { -1, "[8112]06123456789012123456812345678901234", 0, "811206123456789012123456812345678901234", "" }, /* couponposoffer */
-        /*442*/ { -1, "[8112]0612345678901212345681234567890123", ZINT_WARN_NONCOMPLIANT, "81120612345678901212345681234567890123", "261: AI (8112) data position 22: Serial Number incomplete" }, /* couponposoffer */
-        /*443*/ { -1, "[8112]0612345678901212345A0123456", ZINT_WARN_NONCOMPLIANT, "81120612345678901212345A0123456", "261: AI (8112) data position 15: Non-numeric Offer Code" }, /* couponposoffer */
-        /*444*/ { -1, "[8112]0612345678901A1234560123456", ZINT_WARN_NONCOMPLIANT, "81120612345678901A1234560123456", "261: AI (8112) data position 14: Non-numeric Coupon Funder ID 'A'" }, /* couponposoffer */
-        /*445*/ { -1, "[8112]071234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "8112071234567890121234560123456", "261: AI (8112) data position 2: Invalid Coupon Funder ID VLI '7'" }, /* couponposoffer */
-        /*446*/ { -1, "[8112]0A1234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "81120A1234567890121234560123456", "261: AI (8112) data position 2: Non-numeric Coupon Funder ID VLI 'A'" }, /* couponposoffer */
-        /*447*/ { -1, "[8112]261234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "8112261234567890121234560123456", "261: AI (8112) data position 1: Coupon Format must be 0 or 1" }, /* couponposoffer */
-        /*448*/ { -1, "[8112]A61234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "8112A61234567890121234560123456", "261: AI (8112) data position 1: Non-numeric Coupon Format" }, /* couponposoffer */
-        /*449*/ { -1, "[4330]023020", 0, "4330023020", "" }, /* hyphen */
-        /*450*/ { -1, "[4330]023020-", 0, "4330023020-", "" }, /* hyphen */
-        /*451*/ { -1, "[4330]023020+", ZINT_WARN_NONCOMPLIANT, "4330023020+", "261: AI (4330) data position 7: Invalid temperature indicator (hyphen only)" }, /* hyphen */
-        /*452*/ { -1, "[4330]02302", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (4330) at position 1" }, /* hyphen */
-        /*453*/ { -1, "[4330]02302000", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (4330) at position 1" }, /* hyphen */
-        /*454*/ { -1, "[7252]0", 0, "72520", "" }, /* iso5218 */
-        /*455*/ { -1, "[7252]1", 0, "72521", "" }, /* iso5218 */
-        /*456*/ { -1, "[7252]2", 0, "72522", "" }, /* iso5218 */
-        /*457*/ { -1, "[7252]9", 0, "72529", "" }, /* iso5218 */
-        /*458*/ { -1, "[7252]3", ZINT_WARN_NONCOMPLIANT, "72523", "261: AI (7252) data position 1: Invalid biological sex code (0, 1, 2 or 9 only)" }, /* iso5218 */
-        /*459*/ { -1, "[7252]5", ZINT_WARN_NONCOMPLIANT, "72525", "261: AI (7252) data position 1: Invalid biological sex code (0, 1, 2 or 9 only)" }, /* iso5218 */
-        /*460*/ { -1, "[7252]8", ZINT_WARN_NONCOMPLIANT, "72528", "261: AI (7252) data position 1: Invalid biological sex code (0, 1, 2 or 9 only)" }, /* iso5218 */
-        /*461*/ { -1, "[7258]1/2", 0, "72581/2", "" }, /* posinseqslash */
-        /*462*/ { -1, "[7258]2/2", 0, "72582/2", "" }, /* posinseqslash */
-        /*463*/ { -1, "[7258]1/9", 0, "72581/9", "" }, /* posinseqslash */
-        /*464*/ { -1, "[7258]8/9", 0, "72588/9", "" }, /* posinseqslash */
-        /*465*/ { -1, "[7258]9/9", 0, "72589/9", "" }, /* posinseqslash */
-        /*466*/ { -1, "[7258]0/2", ZINT_WARN_NONCOMPLIANT, "72580/2", "261: AI (7258) data position 1: Sequence position cannot be zero" }, /* posinseqslash */
-        /*467*/ { -1, "[7258]1/0", ZINT_WARN_NONCOMPLIANT, "72581/0", "261: AI (7258) data position 3: Sequence total cannot be zero" }, /* posinseqslash */
-        /*468*/ { -1, "[7258]2/1", ZINT_WARN_NONCOMPLIANT, "72582/1", "261: AI (7258) data position 1: Sequence position greater than total" }, /* posinseqslash */
-        /*469*/ { -1, "[7258]111", ZINT_WARN_NONCOMPLIANT, "7258111", "261: AI (7258) data position 1: No sequence separator ('/')" }, /* posinseqslash */
-        /*470*/ { -1, "[7258]1//", ZINT_WARN_NONCOMPLIANT, "72581//", "261: AI (7258) data position 3: Single sequence separator ('/') only" }, /* posinseqslash */
-        /*471*/ { -1, "[7258]/11", ZINT_WARN_NONCOMPLIANT, "7258/11", "261: AI (7258) data position 1: Sequence separator '/' cannot start or end" }, /* posinseqslash */
-        /*472*/ { -1, "[7258]11/", ZINT_WARN_NONCOMPLIANT, "725811/", "261: AI (7258) data position 3: Sequence separator '/' cannot start or end" }, /* posinseqslash */
-        /*473*/ { -1, "[7258]1+1", ZINT_WARN_NONCOMPLIANT, "72581+1", "261: AI (7258) data position 2: Invalid character '+' in sequence" }, /* posinseqslash */
-        /*474*/ { -1, "[7258]1/A", ZINT_WARN_NONCOMPLIANT, "72581/A", "261: AI (7258) data position 3: Invalid character 'A' in sequence" }, /* posinseqslash */
-        /*475*/ { -1, "[8014]990000A35", 0, "8014990000A35", "" }, /* hasnondigit */
-        /*476*/ { -1, "[8014]990000025", ZINT_WARN_NONCOMPLIANT, "8014990000025", "261: AI (8014) data position 1: A non-digit character is required" }, /* hasnondigit */
-        /*477*/ { -1, "[7041]8", 0, "70418", "" }, /* packagetype */
-        /*478*/ { -1, "[7041]9", 0, "70419", "" }, /* packagetype */
-        /*479*/ { -1, "[7041]9[00]123456789012345675", 0, "70419\03500123456789012345675", "" }, /* packagetype */
-        /*480*/ { -1, "^70419^00123456789012345675", 0, "70419\03500123456789012345675", "" }, /* packagetype */
-        /*481*/ { GS1RAW_MODE, "70419\03500123456789012345675", 0, "70419\03500123456789012345675", "" }, /* packagetype */
-        /*482*/ { -1, "[7041]20", ZINT_WARN_NONCOMPLIANT, "704120", "261: AI (7041) data position 1: Invalid package type '20'" }, /* packagetype */
-        /*483*/ { -1, "[7041]20[00]123456789012345675", ZINT_WARN_NONCOMPLIANT, "704120\03500123456789012345675", "261: AI (7041) data position 1: Invalid package type '20'" }, /* packagetype */
-        /*484*/ { -1, "[7041]200", 0, "7041200", "" }, /* packagetype */
-        /*485*/ { -1, "[7041]200[00]123456789012345675", 0, "7041200\03500123456789012345675", "" }, /* packagetype */
-        /*486*/ { -1, "[7041]2000", ZINT_WARN_NONCOMPLIANT, "70412000", "261: AI (7041) data position 1: Invalid package type '2000'" }, /* packagetype */
-        /*487*/ { -1, "[7041]200_", ZINT_WARN_NONCOMPLIANT, "7041200_", "261: AI (7041) data position 1: Invalid package type '200_'" }, /* packagetype */
-        /*488*/ { -1, "[7041]_", ZINT_WARN_NONCOMPLIANT, "7041_", "261: AI (7041) data position 1: Invalid package type '_'" }, /* packagetype */
-        /*489*/ { -1, "[7041]_9", ZINT_WARN_NONCOMPLIANT, "7041_9", "261: AI (7041) data position 1: Invalid package type '_9'" }, /* packagetype */
-        /*490*/ { -1, "[7041]9_", ZINT_WARN_NONCOMPLIANT, "70419_", "261: AI (7041) data position 1: Invalid package type '9_'" }, /* packagetype */
-        /*491*/ { -1, "[7041]/", ZINT_WARN_NONCOMPLIANT, "7041/", "261: AI (7041) data position 1: Invalid package type '/'" }, /* packagetype */
-        /*492*/ { -1, "[7041]/9", ZINT_WARN_NONCOMPLIANT, "7041/9", "261: AI (7041) data position 1: Invalid package type '/9'" }, /* packagetype */
-        /*493*/ { -1, "[7041]9/", ZINT_WARN_NONCOMPLIANT, "70419/", "261: AI (7041) data position 1: Invalid package type '9/'" }, /* packagetype */
-        /*494*/ { -1, "[7041]0", ZINT_WARN_NONCOMPLIANT, "70410", "261: AI (7041) data position 1: Invalid package type '0'" }, /* packagetype */
-        /*495*/ { -1, "[7041]00", ZINT_WARN_NONCOMPLIANT, "704100", "261: AI (7041) data position 1: Invalid package type '00'" }, /* packagetype */
-        /*496*/ { -1, "[7041]000", ZINT_WARN_NONCOMPLIANT, "7041000", "261: AI (7041) data position 1: Invalid package type '000'" }, /* packagetype */
-        /*497*/ { -1, "[7041]0000", ZINT_WARN_NONCOMPLIANT, "70410000", "261: AI (7041) data position 1: Invalid package type '0000'" }, /* packagetype */
-        /*498*/ { -1, "[7041]1", ZINT_WARN_NONCOMPLIANT, "70411", "261: AI (7041) data position 1: Invalid package type '1'" }, /* packagetype */
-        /*499*/ { -1, "[7041]//", ZINT_WARN_NONCOMPLIANT, "7041//", "261: AI (7041) data position 1: Invalid package type '//'" }, /* packagetype */
-        /*500*/ { -1, "[7041]11", ZINT_WARN_NONCOMPLIANT, "704111", "261: AI (7041) data position 1: Invalid package type '11'" }, /* packagetype */
-        /*501*/ { -1, "[7041]1A", 0, "70411A", "" }, /* packagetype */
-        /*502*/ { -1, "[7041]1A1", ZINT_WARN_NONCOMPLIANT, "70411A1", "261: AI (7041) data position 1: Invalid package type '1A1'" }, /* packagetype */
-        /*503*/ { -1, "[7041]1_A1", ZINT_WARN_NONCOMPLIANT, "70411_A1", "261: AI (7041) data position 1: Invalid package type '1_A1'" }, /* packagetype */
-        /*504*/ { -1, "[7041]1A1_", ZINT_WARN_NONCOMPLIANT, "70411A1_", "261: AI (7041) data position 1: Invalid package type '1A1_'" }, /* packagetype */
-        /*505*/ { -1, "[7041]1B", 0, "70411B", "" }, /* packagetype */
-        /*506*/ { -1, "[7041]1W", 0, "70411W", "" }, /* packagetype */
-        /*507*/ { -1, "[7041]1X", ZINT_WARN_NONCOMPLIANT, "70411X", "261: AI (7041) data position 1: Invalid package type '1X'" }, /* packagetype */
-        /*508*/ { -1, "[7041]2A", ZINT_WARN_NONCOMPLIANT, "70412A", "261: AI (7041) data position 1: Invalid package type '2A'" }, /* packagetype */
-        /*509*/ { -1, "[7041]2B", ZINT_WARN_NONCOMPLIANT, "70412B", "261: AI (7041) data position 1: Invalid package type '2B'" }, /* packagetype */
-        /*510*/ { -1, "[7041]2C", 0, "70412C", "" }, /* packagetype */
-        /*511*/ { -1, "[7041]2D", ZINT_WARN_NONCOMPLIANT, "70412D", "261: AI (7041) data position 1: Invalid package type '2D'" }, /* packagetype */
-        /*512*/ { -1, "[7041]3A", 0, "70413A", "" }, /* packagetype */
-        /*513*/ { -1, "[7041]3H", 0, "70413H", "" }, /* packagetype */
-        /*514*/ { -1, "[7041]42", ZINT_WARN_NONCOMPLIANT, "704142", "261: AI (7041) data position 1: Invalid package type '42'" }, /* packagetype */
-        /*515*/ { -1, "[7041]43", 0, "704143", "" }, /* packagetype */
-        /*516*/ { -1, "[7041]44", 0, "704144", "" }, /* packagetype */
-        /*517*/ { -1, "[7041]45", ZINT_WARN_NONCOMPLIANT, "704145", "261: AI (7041) data position 1: Invalid package type '45'" }, /* packagetype */
-        /*518*/ { -1, "[7041]4A", 0, "70414A", "" }, /* packagetype */
-        /*519*/ { -1, "[7041]4H", 0, "70414H", "" }, /* packagetype */
-        /*520*/ { -1, "[7041]4I", ZINT_WARN_NONCOMPLIANT, "70414I", "261: AI (7041) data position 1: Invalid package type '4I'" }, /* packagetype */
-        /*521*/ { -1, "[7041]5H", 0, "70415H", "" }, /* packagetype */
-        /*522*/ { -1, "[7041]5K", ZINT_WARN_NONCOMPLIANT, "70415K", "261: AI (7041) data position 1: Invalid package type '5K'" }, /* packagetype */
-        /*523*/ { -1, "[7041]5M", 0, "70415M", "" }, /* packagetype */
-        /*524*/ { -1, "[7041]6H", 0, "70416H", "" }, /* packagetype */
-        /*525*/ { -1, "[7041]6I", ZINT_WARN_NONCOMPLIANT, "70416I", "261: AI (7041) data position 1: Invalid package type '6I'" }, /* packagetype */
-        /*526*/ { -1, "[7041]7B", 0, "70417B", "" }, /* packagetype */
-        /*527*/ { -1, "[7041]7C", ZINT_WARN_NONCOMPLIANT, "70417C", "261: AI (7041) data position 1: Invalid package type '7C'" }, /* packagetype */
-        /*528*/ { -1, "[7041]81", ZINT_WARN_NONCOMPLIANT, "704181", "261: AI (7041) data position 1: Invalid package type '81'" }, /* packagetype */
-        /*529*/ { -1, "[7041]8A", 0, "70418A", "" }, /* packagetype */
-        /*530*/ { -1, "[7041]8C", 0, "70418C", "" }, /* packagetype */
-        /*531*/ { -1, "[7041]90", ZINT_WARN_NONCOMPLIANT, "704190", "261: AI (7041) data position 1: Invalid package type '90'" }, /* packagetype */
-        /*532*/ { -1, "[7041]AA", 0, "7041AA", "" }, /* packagetype */
-        /*533*/ { -1, "[7041]AB", 0, "7041AB", "" }, /* packagetype */
-        /*534*/ { -1, "[7041]AJ", 0, "7041AJ", "" }, /* packagetype */
-        /*535*/ { -1, "[7041]AK", ZINT_WARN_NONCOMPLIANT, "7041AK", "261: AI (7041) data position 1: Invalid package type 'AK'" }, /* packagetype */
-        /*536*/ { -1, "[7041]AM", 0, "7041AM", "" }, /* packagetype */
-        /*537*/ { -1, "[7041]AP", 0, "7041AP", "" }, /* packagetype */
-        /*538*/ { -1, "[7041]AV", 0, "7041AV", "" }, /* packagetype */
-        /*539*/ { -1, "[7041]B3", ZINT_WARN_NONCOMPLIANT, "7041B3", "261: AI (7041) data position 1: Invalid package type 'B3'" }, /* packagetype */
-        /*540*/ { -1, "[7041]B4", 0, "7041B4", "" }, /* packagetype */
-        /*541*/ { -1, "[7041]BA", ZINT_WARN_NONCOMPLIANT, "7041BA", "261: AI (7041) data position 1: Invalid package type 'BA'" }, /* packagetype */
-        /*542*/ { -1, "[7041]BB", 0, "7041BB", "" }, /* packagetype */
-        /*543*/ { -1, "[7041]BG", 0, "7041BG", "" }, /* packagetype */
-        /*544*/ { -1, "[7041]BM", 0, "7041BM", "" }, /* packagetype */
-        /*545*/ { -1, "[7041]BN", 0, "7041BN", "" }, /* packagetype */
-        /*546*/ { -1, "[7041]BR", 0, "7041BR", "" }, /* packagetype */
-        /*547*/ { -1, "[7041]BZ", 0, "7041BZ", "" }, /* packagetype */
-        /*548*/ { -1, "[7041]C?", ZINT_WARN_NONCOMPLIANT, "7041C?", "261: AI (7041) data position 1: Invalid package type 'C?'" }, /* packagetype */
-        /*549*/ { -1, "[7041]CA", 0, "7041CA", "" }, /* packagetype */
-        /*550*/ { -1, "[7041]CB", 0, "7041CB", "" }, /* packagetype */
-        /*551*/ { -1, "[7041]CC", 0, "7041CC", "" }, /* packagetype */
-        /*552*/ { -1, "[7041]DA", 0, "7041DA", "" }, /* packagetype */
-        /*553*/ { -1, "[7041]DD", ZINT_WARN_NONCOMPLIANT, "7041DD", "261: AI (7041) data position 1: Invalid package type 'DD'" }, /* packagetype */
-        /*554*/ { -1, "[7041]DF", ZINT_WARN_NONCOMPLIANT, "7041DF", "261: AI (7041) data position 1: Invalid package type 'DF'" }, /* packagetype */
-        /*555*/ { -1, "[7041]DG", 0, "7041DG", "" }, /* packagetype */
-        /*556*/ { -1, "[7041]DP", 0, "7041DP", "" }, /* packagetype */
-        /*557*/ { -1, "[7041]DQ", ZINT_WARN_NONCOMPLIANT, "7041DQ", "261: AI (7041) data position 1: Invalid package type 'DQ'" }, /* packagetype */
-        /*558*/ { -1, "[7041]E0", ZINT_WARN_NONCOMPLIANT, "7041E0", "261: AI (7041) data position 1: Invalid package type 'E0'" }, /* packagetype */
-        /*559*/ { -1, "[7041]E1", 0, "7041E1", "" }, /* packagetype */
-        /*560*/ { -1, "[7041]E3", 0, "7041E3", "" }, /* packagetype */
-        /*561*/ { -1, "[7041]EB", ZINT_WARN_NONCOMPLIANT, "7041EB", "261: AI (7041) data position 1: Invalid package type 'EB'" }, /* packagetype */
-        /*562*/ { -1, "[7041]EC", 0, "7041EC", "" }, /* packagetype */
-        /*563*/ { -1, "[7041]FA", ZINT_WARN_NONCOMPLIANT, "7041FA", "261: AI (7041) data position 1: Invalid package type 'FA'" }, /* packagetype */
-        /*564*/ { -1, "[7041]FO", 0, "7041FO", "" }, /* packagetype */
-        /*565*/ { -1, "[7041]FP", 0, "7041FP", "" }, /* packagetype */
-        /*566*/ { -1, "[7041]GA", ZINT_WARN_NONCOMPLIANT, "7041GA", "261: AI (7041) data position 1: Invalid package type 'GA'" }, /* packagetype */
-        /*567*/ { -1, "[7041]GB", 0, "7041GB", "" }, /* packagetype */
-        /*568*/ { -1, "[7041]HR", 0, "7041HR", "" }, /* packagetype */
-        /*569*/ { -1, "[7041]HT", ZINT_WARN_NONCOMPLIANT, "7041HT", "261: AI (7041) data position 1: Invalid package type 'HT'" }, /* packagetype */
-        /*570*/ { -1, "[7041]IJ", ZINT_WARN_NONCOMPLIANT, "7041IJ", "261: AI (7041) data position 1: Invalid package type 'IJ'" }, /* packagetype */
-        /*571*/ { -1, "[7041]IL", 0, "7041IL", "" }, /* packagetype */
-        /*572*/ { -1, "[7041]IZ", 0, "7041IZ", "" }, /* packagetype */
-        /*573*/ { -1, "[7041]JB", 0, "7041JB", "" }, /* packagetype */
-        /*574*/ { -1, "[7041]JD", ZINT_WARN_NONCOMPLIANT, "7041JD", "261: AI (7041) data position 1: Invalid package type 'JD'" }, /* packagetype */
-        /*575*/ { -1, "[7041]KG", 0, "7041KG", "" }, /* packagetype */
-        /*576*/ { -1, "[7041]KH", ZINT_WARN_NONCOMPLIANT, "7041KH", "261: AI (7041) data position 1: Invalid package type 'KH'" }, /* packagetype */
-        /*577*/ { -1, "[7041]LA", ZINT_WARN_NONCOMPLIANT, "7041LA", "261: AI (7041) data position 1: Invalid package type 'LA'" }, /* packagetype */
-        /*578*/ { -1, "[7041]LE", 0, "7041LE", "" }, /* packagetype */
-        /*579*/ { -1, "[7041]ME", 0, "7041ME", "" }, /* packagetype */
-        /*580*/ { -1, "[7041]MP", ZINT_WARN_NONCOMPLIANT, "7041MP", "261: AI (7041) data position 1: Invalid package type 'MP'" }, /* packagetype */
-        /*581*/ { -1, "[7041]NA", 0, "7041NA", "" }, /* packagetype */
-        /*582*/ { -1, "[7041]NB", ZINT_WARN_NONCOMPLIANT, "7041NB", "261: AI (7041) data position 1: Invalid package type 'NB'" }, /* packagetype */
-        /*583*/ { -1, "[7041]OK", 0, "7041OK", "" }, /* packagetype */
-        /*584*/ { -1, "[7041]OP", ZINT_WARN_NONCOMPLIANT, "7041OP", "261: AI (7041) data position 1: Invalid package type 'OP'" }, /* packagetype */
-        /*585*/ { -1, "[7041]P1", ZINT_WARN_NONCOMPLIANT, "7041P1", "261: AI (7041) data position 1: Invalid package type 'P1'" }, /* packagetype */
-        /*586*/ { -1, "[7041]P2", 0, "7041P2", "" }, /* packagetype */
-        /*587*/ { -1, "[7041]P3", ZINT_WARN_NONCOMPLIANT, "7041P3", "261: AI (7041) data position 1: Invalid package type 'P3'" }, /* packagetype */
-        /*588*/ { -1, "[7041]PA", 0, "7041PA", "" }, /* packagetype */
-        /*589*/ { -1, "[7041]PL", 0, "7041PL", "" }, /* packagetype */
-        /*590*/ { -1, "[7041]PO", 0, "7041PO", "" }, /* packagetype */
-        /*591*/ { -1, "[7041]PQ", ZINT_WARN_NONCOMPLIANT, "7041PQ", "261: AI (7041) data position 1: Invalid package type 'PQ'" }, /* packagetype */
-        /*592*/ { -1, "[7041]PP", 0, "7041PP", "" }, /* packagetype */
-        /*593*/ { -1, "[7041]PU", 0, "7041PU", "" }, /* packagetype */
-        /*594*/ { -1, "[7041]QO", ZINT_WARN_NONCOMPLIANT, "7041QO", "261: AI (7041) data position 1: Invalid package type 'QO'" }, /* packagetype */
-        /*595*/ { -1, "[7041]QS", 0, "7041QS", "" }, /* packagetype */
-        /*596*/ { -1, "[7041]RB", ZINT_WARN_NONCOMPLIANT, "7041RB", "261: AI (7041) data position 1: Invalid package type 'RB'" }, /* packagetype */
-        /*597*/ { -1, "[7041]RC", ZINT_WARN_NONCOMPLIANT, "7041RC", "261: AI (7041) data position 1: Invalid package type 'RC'" }, /* packagetype */
-        /*598*/ { -1, "[7041]RD", 0, "7041RD", "" }, /* packagetype */
-        /*599*/ { -1, "[7041]S1", 0, "7041S1", "" }, /* packagetype */
-        /*600*/ { -1, "[7041]S2", ZINT_WARN_NONCOMPLIANT, "7041S2", "261: AI (7041) data position 1: Invalid package type 'S2'" }, /* packagetype */
-        /*601*/ { -1, "[7041]SE", 0, "7041SE", "" }, /* packagetype */
-        /*602*/ { -1, "[7041]ST", 0, "7041ST", "" }, /* packagetype */
-        /*603*/ { -1, "[7041]T0", ZINT_WARN_NONCOMPLIANT, "7041T0", "261: AI (7041) data position 1: Invalid package type 'T0'" }, /* packagetype */
-        /*604*/ { -1, "[7041]T1", 0, "7041T1", "" }, /* packagetype */
-        /*605*/ { -1, "[7041]TE", 0, "7041TE", "" }, /* packagetype */
-        /*606*/ { -1, "[7041]TR", 0, "7041TR", "" }, /* packagetype */
-        /*607*/ { -1, "[7041]TT", 0, "7041TT", "" }, /* packagetype */
-        /*608*/ { -1, "[7041]TW", 0, "7041TW", "" }, /* packagetype */
-        /*609*/ { -1, "[7041]UA", ZINT_WARN_NONCOMPLIANT, "7041UA", "261: AI (7041) data position 1: Invalid package type 'UA'" }, /* packagetype */
-        /*610*/ { -1, "[7041]UN", 0, "7041UN", "" }, /* packagetype */
-        /*611*/ { -1, "[7041]UU", ZINT_WARN_NONCOMPLIANT, "7041UU", "261: AI (7041) data position 1: Invalid package type 'UU'" }, /* packagetype */
-        /*612*/ { -1, "[7041]VK", 0, "7041VK", "" }, /* packagetype */
-        /*613*/ { -1, "[7041]WA", 0, "7041WA", "" }, /* packagetype */
-        /*614*/ { -1, "[7041]WI", ZINT_WARN_NONCOMPLIANT, "7041WI", "261: AI (7041) data position 1: Invalid package type 'WI'" }, /* packagetype */
-        /*615*/ { -1, "[7041]WR", 0, "7041WR", "" }, /* packagetype */
-        /*616*/ { -1, "[7041]X1", ZINT_WARN_NONCOMPLIANT, "7041X1", "261: AI (7041) data position 1: Invalid package type 'X1'" }, /* packagetype */
-        /*617*/ { -1, "[7041]X2", ZINT_WARN_NONCOMPLIANT, "7041X2", "261: AI (7041) data position 1: Invalid package type 'X2'" }, /* packagetype */
-        /*618*/ { -1, "[7041]X3", 0, "7041X3", "" }, /* packagetype */
-        /*619*/ { -1, "[7041]XA", 0, "7041XA", "" }, /* packagetype */
-        /*620*/ { -1, "[7041]XL", ZINT_WARN_NONCOMPLIANT, "7041XL", "261: AI (7041) data position 1: Invalid package type 'XL'" }, /* packagetype */
-        /*621*/ { -1, "[7041]YA", 0, "7041YA", "" }, /* packagetype */
-        /*622*/ { -1, "[7041]YE", ZINT_WARN_NONCOMPLIANT, "7041YE", "261: AI (7041) data position 1: Invalid package type 'YE'" }, /* packagetype */
-        /*623*/ { -1, "[7041]YZ", 0, "7041YZ", "" }, /* packagetype */
-        /*624*/ { -1, "[7041]ZA", 0, "7041ZA", "" }, /* packagetype */
-        /*625*/ { -1, "[7041]ZE", ZINT_WARN_NONCOMPLIANT, "7041ZE", "261: AI (7041) data position 1: Invalid package type 'ZE'" }, /* packagetype */
-        /*626*/ { -1, "[7041]ZY", 0, "7041ZY", "" }, /* packagetype */
-        /*627*/ { -1, "[7041]ZZ", 0, "7041ZZ", "" }, /* packagetype */
-        /*628*/ { -1, "[7041]Z_", ZINT_WARN_NONCOMPLIANT, "7041Z_", "261: AI (7041) data position 1: Invalid package type 'Z_'" }, /* packagetype */
-        /*629*/ { -1, "[7041]__", ZINT_WARN_NONCOMPLIANT, "7041__", "261: AI (7041) data position 1: Invalid package type '__'" }, /* packagetype */
-        /*630*/ { -1, "[7041]///", ZINT_WARN_NONCOMPLIANT, "7041///", "261: AI (7041) data position 1: Invalid package type '///'" }, /* packagetype */
-        /*631*/ { -1, "[7041]100", ZINT_WARN_NONCOMPLIANT, "7041100", "261: AI (7041) data position 1: Invalid package type '100'" }, /* packagetype */
-        /*632*/ { -1, "[7041]201", 0, "7041201", "" }, /* packagetype */
-        /*633*/ { -1, "[7041]202", 0, "7041202", "" }, /* packagetype */
-        /*634*/ { -1, "[7041]206", 0, "7041206", "" }, /* packagetype */
-        /*635*/ { -1, "[7041]207", ZINT_WARN_NONCOMPLIANT, "7041207", "261: AI (7041) data position 1: Invalid package type '207'" }, /* packagetype */
-        /*636*/ { -1, "[7041]210", 0, "7041210", "" }, /* packagetype */
-        /*637*/ { -1, "[7041]212", 0, "7041212", "" }, /* packagetype */
-        /*638*/ { -1, "[7041]800", ZINT_WARN_NONCOMPLIANT, "7041800", "261: AI (7041) data position 1: Invalid package type '800'" }, /* packagetype */
-        /*639*/ { -1, "[7041]900", ZINT_WARN_NONCOMPLIANT, "7041900", "261: AI (7041) data position 1: Invalid package type '900'" }, /* packagetype */
-        /*640*/ { -1, "[7041]AAE", ZINT_WARN_NONCOMPLIANT, "7041AAE", "261: AI (7041) data position 1: Invalid package type 'AAE'" }, /* packagetype */
-        /*641*/ { -1, "[7041]APE", 0, "7041APE", "" }, /* packagetype */
-        /*642*/ { -1, "[7041]APF", ZINT_WARN_NONCOMPLIANT, "7041APF", "261: AI (7041) data position 1: Invalid package type 'APF'" }, /* packagetype */
-        /*643*/ { -1, "[7041]BBC", ZINT_WARN_NONCOMPLIANT, "7041BBC", "261: AI (7041) data position 1: Invalid package type 'BBC'" }, /* packagetype */
-        /*644*/ { -1, "[7041]BGE", 0, "7041BGE", "" }, /* packagetype */
-        /*645*/ { -1, "[7041]BME", 0, "7041BME", "" }, /* packagetype */
-        /*646*/ { -1, "[7041]BRI", 0, "7041BRI", "" }, /* packagetype */
-        /*647*/ { -1, "[7041]BSI", ZINT_WARN_NONCOMPLIANT, "7041BSI", "261: AI (7041) data position 1: Invalid package type 'BSI'" }, /* packagetype */
-        /*648*/ { -1, "[7041]CAL", ZINT_WARN_NONCOMPLIANT, "7041CAL", "261: AI (7041) data position 1: Invalid package type 'CAL'" }, /* packagetype */
-        /*649*/ { -1, "[7041]CBL", 0, "7041CBL", "" }, /* packagetype */
-        /*650*/ { -1, "[7041]CCE", 0, "7041CCE", "" }, /* packagetype */
-        /*651*/ { -1, "[7041]DPE", 0, "7041DPE", "" }, /* packagetype */
-        /*652*/ { -1, "[7041]DPF", ZINT_WARN_NONCOMPLIANT, "7041DPF", "261: AI (7041) data position 1: Invalid package type 'DPF'" }, /* packagetype */
-        /*653*/ { -1, "[7041]EPE", ZINT_WARN_NONCOMPLIANT, "7041EPE", "261: AI (7041) data position 1: Invalid package type 'EPE'" }, /* packagetype */
-        /*654*/ { -1, "[7041]FOB", 0, "7041FOB", "" }, /* packagetype */
-        /*655*/ { -1, "[7041]FOC", ZINT_WARN_NONCOMPLIANT, "7041FOC", "261: AI (7041) data position 1: Invalid package type 'FOC'" }, /* packagetype */
-        /*656*/ { -1, "[7041]FPE", 0, "7041FPE", "" }, /* packagetype */
-        /*657*/ { -1, "[7041]GPE", ZINT_WARN_NONCOMPLIANT, "7041GPE", "261: AI (7041) data position 1: Invalid package type 'GPE'" }, /* packagetype */
-        /*658*/ { -1, "[7041]HPE", ZINT_WARN_NONCOMPLIANT, "7041HPE", "261: AI (7041) data position 1: Invalid package type 'HPE'" }, /* packagetype */
-        /*659*/ { -1, "[7041]IPE", ZINT_WARN_NONCOMPLIANT, "7041IPE", "261: AI (7041) data position 1: Invalid package type 'IPE'" }, /* packagetype */
-        /*660*/ { -1, "[7041]JAB", ZINT_WARN_NONCOMPLIANT, "7041JAB", "261: AI (7041) data position 1: Invalid package type 'JAB'" }, /* packagetype */
-        /*661*/ { -1, "[7041]KAB", ZINT_WARN_NONCOMPLIANT, "7041KAB", "261: AI (7041) data position 1: Invalid package type 'KAB'" }, /* packagetype */
-        /*662*/ { -1, "[7041]LAA", ZINT_WARN_NONCOMPLIANT, "7041LAA", "261: AI (7041) data position 1: Invalid package type 'LAA'" }, /* packagetype */
-        /*663*/ { -1, "[7041]LAB", 0, "7041LAB", "" }, /* packagetype */
-        /*664*/ { -1, "[7041]MPE", 0, "7041MPE", "" }, /* packagetype */
-        /*665*/ { -1, "[7041]MPF", ZINT_WARN_NONCOMPLIANT, "7041MPF", "261: AI (7041) data position 1: Invalid package type 'MPF'" }, /* packagetype */
-        /*666*/ { -1, "[7041]OPE", 0, "7041OPE", "" }, /* packagetype */
-        /*667*/ { -1, "[7041]QAE", ZINT_WARN_NONCOMPLIANT, "7041QAE", "261: AI (7041) data position 1: Invalid package type 'QAE'" }, /* packagetype */
-        /*668*/ { -1, "[7041]PAD", ZINT_WARN_NONCOMPLIANT, "7041PAD", "261: AI (7041) data position 1: Invalid package type 'PAD'" }, /* packagetype */
-        /*669*/ { -1, "[7041]PAE", 0, "7041PAE", "" }, /* packagetype */
-        /*670*/ { -1, "[7041]PLP", 0, "7041PLP", "" }, /* packagetype */
-        /*671*/ { -1, "[7041]POP", 0, "7041POP", "" }, /* packagetype */
-        /*672*/ { -1, "[7041]PPE", 0, "7041PPE", "" }, /* packagetype */
-        /*673*/ { -1, "[7041]PUE", 0, "7041PUE", "" }, /* packagetype */
-        /*674*/ { -1, "[7041]QUE", ZINT_WARN_NONCOMPLIANT, "7041QUE", "261: AI (7041) data position 1: Invalid package type 'QUE'" }, /* packagetype */
-        /*675*/ { -1, "[7041]RB0", ZINT_WARN_NONCOMPLIANT, "7041RB0", "261: AI (7041) data position 1: Invalid package type 'RB0'" }, /* packagetype */
-        /*676*/ { -1, "[7041]RB1", 0, "7041RB1", "" }, /* packagetype */
-        /*677*/ { -1, "[7041]RB3", 0, "7041RB3", "" }, /* packagetype */
-        /*678*/ { -1, "[7041]RB4", ZINT_WARN_NONCOMPLIANT, "7041RB4", "261: AI (7041) data position 1: Invalid package type 'RB4'" }, /* packagetype */
-        /*679*/ { -1, "[7041]RBA", ZINT_WARN_NONCOMPLIANT, "7041RBA", "261: AI (7041) data position 1: Invalid package type 'RBA'" }, /* packagetype */
-        /*680*/ { -1, "[7041]RCB", 0, "7041RCB", "" }, /* packagetype */
-        /*681*/ { -1, "[7041]SEC", 0, "7041SEC", "" }, /* packagetype */
-        /*682*/ { -1, "[7041]STL", 0, "7041STL", "" }, /* packagetype */
-        /*683*/ { -1, "[7041]STM", ZINT_WARN_NONCOMPLIANT, "7041STM", "261: AI (7041) data position 1: Invalid package type 'STM'" }, /* packagetype */
-        /*684*/ { -1, "[7041]TEV", 0, "7041TEV", "" }, /* packagetype */
-        /*685*/ { -1, "[7041]TTE", 0, "7041TTE", "" }, /* packagetype */
-        /*686*/ { -1, "[7041]TTF", ZINT_WARN_NONCOMPLIANT, "7041TTF", "261: AI (7041) data position 1: Invalid package type 'TTF'" }, /* packagetype */
-        /*687*/ { -1, "[7041]TWE", 0, "7041TWE", "" }, /* packagetype */
-        /*688*/ { -1, "[7041]X10", ZINT_WARN_NONCOMPLIANT, "7041X10", "261: AI (7041) data position 1: Invalid package type 'X10'" }, /* packagetype */
-        /*689*/ { -1, "[7041]X11", 0, "7041X11", "" }, /* packagetype */
-        /*690*/ { -1, "[7041]X13", ZINT_WARN_NONCOMPLIANT, "7041X13", "261: AI (7041) data position 1: Invalid package type 'X13'" }, /* packagetype */
-        /*691*/ { -1, "[7041]X14", ZINT_WARN_NONCOMPLIANT, "7041X14", "261: AI (7041) data position 1: Invalid package type 'X14'" }, /* packagetype */
-        /*692*/ { -1, "[7041]X15", 0, "7041X15", "" }, /* packagetype */
-        /*693*/ { -1, "[7041]X19", 0, "7041X19", "" }, /* packagetype */
-        /*694*/ { -1, "[7041]X20", 0, "7041X20", "" }, /* packagetype */
-        /*695*/ { -1, "[7041]X21", ZINT_WARN_NONCOMPLIANT, "7041X21", "261: AI (7041) data position 1: Invalid package type 'X21'" }, /* packagetype */
-        /*696*/ { -1, "[7041]___", ZINT_WARN_NONCOMPLIANT, "7041___", "261: AI (7041) data position 1: Invalid package type '___'" }, /* packagetype */
+        /*160*/ { -1, "[4324]1212310000", 0, "43241212310000", "" }, /* hhmi9999 */
+        /*161*/ { -1, "[4324]1212312359", 0, "43241212312359", "" }, /* hhmi9999 */
+        /*162*/ { -1, "[4324]1212319999", 0, "43241212319999", "" }, /* hhmi9999 */
+        /*163*/ { -1, "[4324]1212312400", ZINT_WARN_NONCOMPLIANT, "43241212312400", "261: AI (4324) data position 7: Invalid hour of day '24'" }, /* hhmi9999 */
+        /*164*/ { -1, "[4324]1212312360", ZINT_WARN_NONCOMPLIANT, "43241212312360", "261: AI (4324) data position 9: Invalid minutes in the hour '60'" }, /* hhmi9999 */
+        /*165*/ { -1, "[4324]1212319900", ZINT_WARN_NONCOMPLIANT, "43241212319900", "261: AI (4324) data position 7: Invalid hour of day '99'" }, /* hhmi9999 */
+        /*166*/ { -1, "[4324]1212312399", ZINT_WARN_NONCOMPLIANT, "43241212312399", "261: AI (4324) data position 9: Invalid minutes in the hour '99'" }, /* hhmi9999 */
+        /*167*/ { -1, "[8008]121231000000", 0, "8008121231000000", "" }, /* hh,mm,ss */
+        /*168*/ { -1, "^8008121231000000", 0, "8008121231000000", "" }, /* hh,mm,ss */
+        /*169*/ { GS1RAW_MODE, "8008121231000000", 0, "8008121231000000", "" }, /* hh,mm,ss */
+        /*170*/ { -1, "[8008]1212310000", 0, "80081212310000", "" }, /* hh,mm[,ss] */
+        /*171*/ { -1, "[8008]12123100", 0, "800812123100", "" }, /* hh[,mm,ss] */
+        /*172*/ { -1, "[8008]12123123", 0, "800812123123", "" }, /* hh[,mm,ss] */
+        /*173*/ { -1, "[8008]12123124", ZINT_WARN_NONCOMPLIANT, "800812123124", "261: AI (8008) data position 7: Invalid hour of day '24'" }, /* hh[,mm,ss] */
+        /*174*/ { -1, "[8008]1212312359", 0, "80081212312359", "" }, /* hh,mm[,ss] */
+        /*175*/ { -1, "[8008]1212312360", ZINT_WARN_NONCOMPLIANT, "80081212312360", "261: AI (8008) data position 9: Invalid minutes in the hour '60'" }, /* hh,mm[,ss] */
+        /*176*/ { -1, "[8008]121231235959", 0, "8008121231235959", "" }, /* hh,mm,ss */
+        /*177*/ { -1, "[8008]121231235960", ZINT_WARN_NONCOMPLIANT, "8008121231235960", "261: AI (8008) data position 11: Invalid seconds in the minute '60'" }, /* hh,mm,ss */
+        /*178*/ { -1, "[422]004", 0, "422004", "" }, /* iso3166 */
+        /*179*/ { -1, "^422004", 0, "422004", "" }, /* iso3166 */
+        /*180*/ { GS1RAW_MODE, "422004", 0, "422004", "" }, /* iso3166 */
+        /*181*/ { -1, "[422]894", 0, "422894", "" }, /* iso3166 */
+        /*182*/ { -1, "[422]00", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
+        /*183*/ { -1, "^42200", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 2" }, /* iso3166 */
+        /*184*/ { GS1RAW_MODE, "42200", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
+        /*185*/ { -1, "[422]0A", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
+        /*186*/ { -1, "^4220A", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 2" }, /* iso3166 */
+        /*187*/ { GS1RAW_MODE, "4220A", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (422) at position 1" }, /* iso3166 */
+        /*188*/ { -1, "[422]003", ZINT_WARN_NONCOMPLIANT, "422003", "261: AI (422) data position 1: Unknown country code '003'" }, /* iso3166 */
+        /*189*/ { -1, "^422003", ZINT_WARN_NONCOMPLIANT, "422003", "261: AI (422) data position 1: Unknown country code '003'" }, /* iso3166 */
+        /*190*/ { GS1RAW_MODE, "422003", ZINT_WARN_NONCOMPLIANT, "422003", "261: AI (422) data position 1: Unknown country code '003'" }, /* iso3166 */
+        /*191*/ { -1, "[422]895", ZINT_WARN_NONCOMPLIANT, "422895", "261: AI (422) data position 1: Unknown country code '895'" }, /* iso3166 */
+        /*192*/ { -1, "[422]999", ZINT_WARN_NONCOMPLIANT, "422999", "261: AI (422) data position 1: Unknown country code '999'" }, /* iso3166 */
+        /*193*/ { -1, "[423]004", 0, "423004", "" }, /* iso3166list */
+        /*194*/ { -1, "[423]004894", 0, "423004894", "" }, /* iso3166list */
+        /*195*/ { -1, "[423]004894004", 0, "423004894004", "" }, /* iso3166list */
+        /*196*/ { -1, "[423]004894004894", 0, "423004894004894", "" }, /* iso3166list */
+        /*197*/ { -1, "[423]004894004894004", 0, "423004894004894004", "" }, /* iso3166list */
+        /*198*/ { -1, "[423]004894004894004894", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*199*/ { -1, "[423]123894004894004894", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*200*/ { -1, "[423]A04894004894004894", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*201*/ { -1, "[423]00489400489400489", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*202*/ { -1, "[423]0048940048940048", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*203*/ { -1, "[423]00489400489400", ZINT_WARN_NONCOMPLIANT, "42300489400489400", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*204*/ { -1, "[423]0048940048940", ZINT_WARN_NONCOMPLIANT, "4230048940048940", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*205*/ { -1, "[423]00489400489", ZINT_WARN_NONCOMPLIANT, "42300489400489", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*206*/ { -1, "[423]0048940048", ZINT_WARN_NONCOMPLIANT, "4230048940048", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*207*/ { -1, "[423]00489400", ZINT_WARN_NONCOMPLIANT, "42300489400", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*208*/ { -1, "[423]0048940", ZINT_WARN_NONCOMPLIANT, "4230048940", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*209*/ { -1, "[423]00489", ZINT_WARN_NONCOMPLIANT, "42300489", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*210*/ { -1, "[423]0048", ZINT_WARN_NONCOMPLIANT, "4230048", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*211*/ { -1, "[423]00", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*212*/ { -1, "[423]0", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (423) at position 1" }, /* iso3166list */
+        /*213*/ { -1, "[423]004894004894003", ZINT_WARN_NONCOMPLIANT, "423004894004894003", "261: AI (423) data position 13: Unknown country code '003'" }, /* iso3166list */
+        /*214*/ { -1, "[423]004894004895004", ZINT_WARN_NONCOMPLIANT, "423004894004895004", "261: AI (423) data position 10: Unknown country code '895'" }, /* iso3166list */
+        /*215*/ { -1, "[423]004894004999004", ZINT_WARN_NONCOMPLIANT, "423004894004999004", "261: AI (423) data position 10: Unknown country code '999'" }, /* iso3166list */
+        /*216*/ { -1, "[423]004894005894004", ZINT_WARN_NONCOMPLIANT, "423004894005894004", "261: AI (423) data position 7: Unknown country code '005'" }, /* iso3166list */
+        /*217*/ { -1, "[423]004893004894004", ZINT_WARN_NONCOMPLIANT, "423004893004894004", "261: AI (423) data position 4: Unknown country code '893'" }, /* iso3166list */
+        /*218*/ { -1, "[423]004999004894004", ZINT_WARN_NONCOMPLIANT, "423004999004894004", "261: AI (423) data position 4: Unknown country code '999'" }, /* iso3166list */
+        /*219*/ { -1, "[423]003894004894004", ZINT_WARN_NONCOMPLIANT, "423003894004894004", "261: AI (423) data position 1: Unknown country code '003'" }, /* iso3166list */
+        /*220*/ { -1, "[423]004894004433", ZINT_WARN_NONCOMPLIANT, "423004894004433", "261: AI (423) data position 10: Unknown country code '433'" }, /* iso3166list */
+        /*221*/ { -1, "[423]004894435894", ZINT_WARN_NONCOMPLIANT, "423004894435894", "261: AI (423) data position 7: Unknown country code '435'" }, /* iso3166list */
+        /*222*/ { -1, "[423]004433004894", ZINT_WARN_NONCOMPLIANT, "423004433004894", "261: AI (423) data position 4: Unknown country code '433'" }, /* iso3166list */
+        /*223*/ { -1, "[423]432894004894", ZINT_WARN_NONCOMPLIANT, "423432894004894", "261: AI (423) data position 1: Unknown country code '432'" }, /* iso3166list */
+        /*224*/ { -1, "[423]004894003", ZINT_WARN_NONCOMPLIANT, "423004894003", "261: AI (423) data position 7: Unknown country code '003'" }, /* iso3166list */
+        /*225*/ { -1, "[423]004895004", ZINT_WARN_NONCOMPLIANT, "423004895004", "261: AI (423) data position 4: Unknown country code '895'" }, /* iso3166list */
+        /*226*/ { -1, "[423]004999004", ZINT_WARN_NONCOMPLIANT, "423004999004", "261: AI (423) data position 4: Unknown country code '999'" }, /* iso3166list */
+        /*227*/ { -1, "[423]003894004", ZINT_WARN_NONCOMPLIANT, "423003894004", "261: AI (423) data position 1: Unknown country code '003'" }, /* iso3166list */
+        /*228*/ { -1, "[423]004999", ZINT_WARN_NONCOMPLIANT, "423004999", "261: AI (423) data position 4: Unknown country code '999'" }, /* iso3166list */
+        /*229*/ { -1, "[423]000894", ZINT_WARN_NONCOMPLIANT, "423000894", "261: AI (423) data position 1: Unknown country code '000'" }, /* iso3166list */
+        /*230*/ { -1, "[423]003", ZINT_WARN_NONCOMPLIANT, "423003", "261: AI (423) data position 1: Unknown country code '003'" }, /* iso3166list */
+        /*231*/ { -1, "[7030]999A", 0, "7030999A", "" }, /* iso3166999 */
+        /*232*/ { -1, "[7030]894A", 0, "7030894A", "" }, /* iso3166999 */
+        /*233*/ { -1, "[7030]004A", 0, "7030004A", "" }, /* iso3166999 */
+        /*234*/ { -1, "[7030]004", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (7030) at position 1" }, /* iso3166999 */
+        /*235*/ { -1, "[7030]04", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (7030) at position 1" }, /* iso3166999 */
+        /*236*/ { -1, "[7030]001A", ZINT_WARN_NONCOMPLIANT, "7030001A", "261: AI (7030) data position 1: Unknown country code '001'" }, /* iso3166999 */
+        /*237*/ { -1, "[7030]998A", ZINT_WARN_NONCOMPLIANT, "7030998A", "261: AI (7030) data position 1: Unknown country code '998'" }, /* iso3166999 */
+        /*238*/ { -1, "[7030]998A", ZINT_WARN_NONCOMPLIANT, "7030998A", "261: AI (7030) data position 1: Unknown country code '998'" }, /* iso3166999 */
+        /*239*/ { -1, "[4307]AD", 0, "4307AD", "" }, /* iso3166alpha2 */
+        /*240*/ { -1, "[4307]AC", ZINT_WARN_NONCOMPLIANT, "4307AC", "261: AI (4307) data position 1: Unknown country code 'AC'" }, /* iso3166alpha2 */
+        /*241*/ { -1, "[3910]0081", 0, "39100081", "" }, /* iso4217 */
+        /*242*/ { -1, "[3910]9991", 0, "39109991", "" }, /* iso4217 */
+        /*243*/ { -1, "[3910]9971", 0, "39109971", "" }, /* iso4217 */
+        /*244*/ { -1, "[3910]9251", 0, "39109251", "" }, /* iso4217 */
+        /*245*/ { -1, "[3910]01", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (3910) at position 1" }, /* iso4217 */
+        /*246*/ { -1, "[3910]001", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (3910) at position 1" }, /* iso4217 */
+        /*247*/ { -1, "[3910]9981", ZINT_WARN_NONCOMPLIANT, "39109981", "261: AI (3910) data position 1: Unknown currency code '998'" }, /* iso4217 */
+        /*248*/ { -1, "[3910]0041", ZINT_WARN_NONCOMPLIANT, "39100041", "261: AI (3910) data position 1: Unknown currency code '004'" }, /* iso4217 */
+        /*249*/ { -1, "[3910]8941", ZINT_WARN_NONCOMPLIANT, "39108941", "261: AI (3910) data position 1: Unknown currency code '894'" }, /* iso4217 */
+        /*250*/ { -1, "[4300]%12", 0, "4300%12", "" }, /* pcenc */
+        /*251*/ { -1, "[4300]%1", ZINT_WARN_NONCOMPLIANT, "4300%1", "261: AI (4300) data position 1: Invalid % escape" }, /* pcenc */
+        /*252*/ { -1, "[4300]%", ZINT_WARN_NONCOMPLIANT, "4300%", "261: AI (4300) data position 1: Invalid % escape" }, /* pcenc */
+        /*253*/ { -1, "[4300]12%1212", 0, "430012%1212", "" }, /* pcenc */
+        /*254*/ { -1, "[4300]12%1G12", ZINT_WARN_NONCOMPLIANT, "430012%1G12", "261: AI (4300) data position 5: Invalid character for percent encoding" }, /* pcenc */
+        /*255*/ { -1, "[4308]ABCDEFGHIJKLMNOPQRSTUVWXYZ%+12", 0, "4308ABCDEFGHIJKLMNOPQRSTUVWXYZ%+12", "" }, /* no pcenc */
+        /*256*/ { -1, "[4308]ABCDEFGHIJKLMNOPQRSTUVWXYZ%+123", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (4308) at position 1" }, /* no pcenc */
+        /*257*/ { -1, "[4309]02790858483015297971", 0, "430902790858483015297971", "" }, /* latlong */
+        /*258*/ { -1, "[4309]18000000013015297971", ZINT_WARN_NONCOMPLIANT, "430918000000013015297971", "261: AI (4309) data position 10: Invalid latitude" }, /* latlong */
+        /*259*/ { -1, "[4309]02790858413600000001", ZINT_WARN_NONCOMPLIANT, "430902790858413600000001", "261: AI (4309) data position 20: Invalid longitude" }, /* latlong */
+        /*260*/ { -1, "[4321]1", 0, "43211", "" }, /* yesno */
+        /*261*/ { -1, "[4321]0", 0, "43210", "" }, /* yesno */
+        /*262*/ { -1, "[4321]2", ZINT_WARN_NONCOMPLIANT, "43212", "261: AI (4321) data position 1: Neither 0 nor 1 for yes or no" }, /* yesno */
+        /*263*/ { -1, "[4321]9", ZINT_WARN_NONCOMPLIANT, "43219", "261: AI (4321) data position 1: Neither 0 nor 1 for yes or no" }, /* yesno */
+        /*264*/ { -1, "[7040]1234", 0, "70401234", "" }, /* importeridx */
+        /*265*/ { -1, "[7040]123A", 0, "7040123A", "" }, /* importeridx */
+        /*266*/ { -1, "[7040]123Z", 0, "7040123Z", "" }, /* importeridx */
+        /*267*/ { -1, "[7040]123a", 0, "7040123a", "" }, /* importeridx */
+        /*268*/ { -1, "[7040]123z", 0, "7040123z", "" }, /* importeridx */
+        /*269*/ { -1, "[7040]123-", 0, "7040123-", "" }, /* importeridx */
+        /*270*/ { -1, "[7040]123_", 0, "7040123_", "" }, /* importeridx */
+        /*271*/ { -1, "[7040]123!", ZINT_WARN_NONCOMPLIANT, "7040123!", "261: AI (7040) data position 4: Invalid importer index '!'" }, /* importeridx */
+        /*272*/ { -1, "[7040]123/", ZINT_WARN_NONCOMPLIANT, "7040123/", "261: AI (7040) data position 4: Invalid importer index '/'" }, /* importeridx */
+        /*273*/ { -1, "[7040]123:", ZINT_WARN_NONCOMPLIANT, "7040123:", "261: AI (7040) data position 4: Invalid importer index ':'" }, /* importeridx */
+        /*274*/ { -1, "[7040]123?", ZINT_WARN_NONCOMPLIANT, "7040123?", "261: AI (7040) data position 4: Invalid importer index '?'" }, /* importeridx */
+        /*275*/ { -1, "[7241]01", 0, "724101", "" }, /* mediatype */
+        /*276*/ { -1, "[7241]10", 0, "724110", "" }, /* mediatype */
+        /*277*/ { -1, "[7241]80", 0, "724180", "" }, /* mediatype */
+        /*278*/ { -1, "[7241]99", 0, "724199", "" }, /* mediatype */
+        /*279*/ { -1, "[7241]00", ZINT_WARN_NONCOMPLIANT, "724100", "261: AI (7241) data position 3: Invalid AIDC media type" }, /* mediatype */
+        /*280*/ { -1, "[7241]11", ZINT_WARN_NONCOMPLIANT, "724111", "261: AI (7241) data position 3: Invalid AIDC media type" }, /* mediatype */
+        /*281*/ { -1, "[7241]79", ZINT_WARN_NONCOMPLIANT, "724179", "261: AI (7241) data position 3: Invalid AIDC media type" }, /* mediatype */
+        /*282*/ { -1, "[8001]12341234512311", 0, "800112341234512311", "" }, /* nonzero */
+        /*283*/ { -1, "[8001]00010000100100", 0, "800100010000100100", "" }, /* nonzero */
+        /*284*/ { -1, "[8001]00001234512311", ZINT_WARN_NONCOMPLIANT, "800100001234512311", "261: AI (8001) data position 1: Zero not permitted" }, /* nonzero */
+        /*285*/ { -1, "[8001]12340000012311", ZINT_WARN_NONCOMPLIANT, "800112340000012311", "261: AI (8001) data position 5: Zero not permitted" }, /* nonzero */
+        /*286*/ { -1, "[8001]00010000100011", ZINT_WARN_NONCOMPLIANT, "800100010000100011", "261: AI (8001) data position 10: Zero not permitted" }, /* nonzero */
+        /*287*/ { -1, "[8001]00010000100101", 0, "800100010000100101", "" }, /* winding */
+        /*288*/ { -1, "[8001]00010000100111", 0, "800100010000100111", "" }, /* winding */
+        /*289*/ { -1, "[8001]00010000100191", 0, "800100010000100191", "" }, /* winding */
+        /*290*/ { -1, "[8001]00010000100121", ZINT_WARN_NONCOMPLIANT, "800100010000100121", "261: AI (8001) data position 13: Invalid winding direction '2'" }, /* winding */
+        /*291*/ { -1, "[8001]00010000100131", ZINT_WARN_NONCOMPLIANT, "800100010000100131", "261: AI (8001) data position 13: Invalid winding direction '3'" }, /* winding */
+        /*292*/ { -1, "[8001]00010000100171", ZINT_WARN_NONCOMPLIANT, "800100010000100171", "261: AI (8001) data position 13: Invalid winding direction '7'" }, /* winding */
+        /*293*/ { -1, "[8001]00010000100181", ZINT_WARN_NONCOMPLIANT, "800100010000100181", "261: AI (8001) data position 13: Invalid winding direction '8'" }, /* winding */
+        /*294*/ { -1, "[8003]01234567890128", 0, "800301234567890128", "" }, /* zero */
+        /*295*/ { -1, "[8003]11234567890128", ZINT_WARN_NONCOMPLIANT, "800311234567890128", "261: AI (8003) data position 1: Zero is required" }, /* zero */
+        /*296*/ { -1, "[8003]91234567890128", ZINT_WARN_NONCOMPLIANT, "800391234567890128", "261: AI (8003) data position 1: Zero is required" }, /* zero */
+        /*297*/ { -1, "[8006]123456789012310101", 0, "8006123456789012310101", "" }, /* pieceoftotal */
+        /*298*/ { -1, "[8006]123456789012310199", 0, "8006123456789012310199", "" }, /* pieceoftotal */
+        /*299*/ { -1, "[8006]123456789012319999", 0, "8006123456789012319999", "" }, /* pieceoftotal */
+        /*300*/ { -1, "[8006]123456789012310001", ZINT_WARN_NONCOMPLIANT, "8006123456789012310001", "261: AI (8006) data position 15: Piece number cannot be zero" }, /* pieceoftotal */
+        /*301*/ { -1, "[8006]123456789012310100", ZINT_WARN_NONCOMPLIANT, "8006123456789012310100", "261: AI (8006) data position 15: Total number cannot be zero" }, /* pieceoftotal */
+        /*302*/ { -1, "[8006]123456789012310201", ZINT_WARN_NONCOMPLIANT, "8006123456789012310201", "261: AI (8006) data position 15: Piece number '02' exceeds total '01'" }, /* pieceoftotal */
+        /*303*/ { -1, "[8006]123456789012319998", ZINT_WARN_NONCOMPLIANT, "8006123456789012319998", "261: AI (8006) data position 15: Piece number '99' exceeds total '98'" }, /* pieceoftotal */
+        /*304*/ { -1, "[8007]GB82WEST12345698765432", 0, "8007GB82WEST12345698765432", "" }, /* iban */
+        /*305*/ { -1, "[8007]GB83WEST12345698765432", ZINT_WARN_NONCOMPLIANT, "8007GB83WEST12345698765432", "261: AI (8007) data position 3: Bad IBAN checksum '83', expected '82'" }, /* iban */
+        /*306*/ { -1, "[8007]BE71096123456769", 0, "8007BE71096123456769", "" }, /* iban */
+        /*307*/ { -1, "[8007]BE71096123456760", ZINT_WARN_NONCOMPLIANT, "8007BE71096123456760", "261: AI (8007) data position 3: Bad IBAN checksum '71', expected '23'" }, /* iban */
+        /*308*/ { -1, "[8007]BE01096123456760", ZINT_WARN_NONCOMPLIANT, "8007BE01096123456760", "261: AI (8007) data position 3: Bad IBAN checksum '01', expected '23'" }, /* iban */
+        /*309*/ { -1, "[8007]BE00096123456760", ZINT_WARN_NONCOMPLIANT, "8007BE00096123456760", "261: AI (8007) data position 3: Bad IBAN checksum '00', expected '23'" }, /* iban */
+        /*310*/ { -1, "[8007]LC14BOSL123456789012345678901234", 0, "8007LC14BOSL123456789012345678901234", "" }, /* iban */
+        /*311*/ { -1, "[8007]LC14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007LC14BOSL123456789012345678901230", "261: AI (8007) data position 3: Bad IBAN checksum '14', expected '25'" }, /* iban */
+        /*312*/ { -1, "[8007]A114BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007A114BOSL123456789012345678901230", "261: AI (8007) data position 1: Non-alphabetic IBAN country code 'A1'" }, /* iban */
+        /*313*/ { -1, "[8007]1A14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "80071A14BOSL123456789012345678901230", "261: AI (8007) data position 1: Non-alphabetic IBAN country code '1A'" }, /* iban */
+        /*314*/ { -1, "[8007]AA14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007AA14BOSL123456789012345678901230", "261: AI (8007) data position 1: Invalid IBAN country code 'AA'" }, /* iban */
+        /*315*/ { -1, "[8007]ZZ14BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZZ14BOSL123456789012345678901230", "261: AI (8007) data position 1: Invalid IBAN country code 'ZZ'" }, /* iban */
+        /*316*/ { -1, "[8007]ZW33BOSL123456789012345678901230", 0, "8007ZW33BOSL123456789012345678901230", "" }, /* iban */
+        /*317*/ { -1, "[8007]ZWA3BOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZWA3BOSL123456789012345678901230", "261: AI (8007) data position 3: Non-numeric IBAN checksum 'A3'" }, /* iban */
+        /*318*/ { -1, "[8007]ZW3ABOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZW3ABOSL123456789012345678901230", "261: AI (8007) data position 3: Non-numeric IBAN checksum '3A'" }, /* iban */
+        /*319*/ { -1, "[8007]ZW33bOSL123456789012345678901230", ZINT_WARN_NONCOMPLIANT, "8007ZW33bOSL123456789012345678901230", "261: AI (8007) data position 5: Invalid IBAN character 'b'" }, /* iban */
+        /*320*/ { -1, "[8007]GB98", ZINT_WARN_NONCOMPLIANT, "8007GB98", "259: Invalid data length for AI (8007) at position 1" }, /* iban */
+        /*321*/ { -1, "[8007]FR7630006000011234567890189", 0, "8007FR7630006000011234567890189", "" }, /* iban */
+        /*322*/ { -1, "[8007]DE91100000000123456789", 0, "8007DE91100000000123456789", "" }, /* iban */
+        /*323*/ { -1, "[8007]GR9608100010000001234567890", 0, "8007GR9608100010000001234567890", "" }, /* iban */
+        /*324*/ { -1, "[8007]MU43BOMM0101123456789101000MUR", 0, "8007MU43BOMM0101123456789101000MUR", "" }, /* iban */
+        /*325*/ { -1, "[8007]PL10105000997603123456789123", 0, "8007PL10105000997603123456789123", "" }, /* iban */
+        /*326*/ { -1, "[8007]RO09BCYP0000001234567890", 0, "8007RO09BCYP0000001234567890", "" }, /* iban */
+        /*327*/ { -1, "[8007]SA4420000001234567891234", 0, "8007SA4420000001234567891234", "" }, /* iban */
+        /*328*/ { -1, "[8007]ES7921000813610123456789", 0, "8007ES7921000813610123456789", "" }, /* iban */
+        /*329*/ { -1, "[8007]CH5604835012345678009", 0, "8007CH5604835012345678009", "" }, /* iban */
+        /*330*/ { -1, "[8007]GB98MIDL07009312345678", 0, "8007GB98MIDL07009312345678", "" }, /* iban */
+        /*331*/ { -1, "[8011]1", 0, "80111", "" }, /* nozeroprefix */
+        /*332*/ { -1, "[8011]11", 0, "801111", "" }, /* nozeroprefix */
+        /*333*/ { -1, "[8011]0", 0, "80110", "" }, /* nozeroprefix */
+        /*334*/ { -1, "[8011]01", ZINT_WARN_NONCOMPLIANT, "801101", "261: AI (8011) data position 1: Zero prefix is not permitted" }, /* nozeroprefix */
+        /*335*/ { -1, "[8110]106141416543213150110120", 0, "8110106141416543213150110120", "" }, /* couponcode (first part of NACAG Appendix C: Example 1 - see test_rss.c test_examples) */
+        /*336*/ { -1, "[8110]012345612345610104123", 0, "8110012345612345610104123", "" }, /* couponcode */
+        /*337*/ { -1, "[8110]01234561234561010412", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412", "259: Invalid data length for AI (8110) at position 1" }, /* couponcode */
+        /*338*/ { -1, "[8110]12345678901234567890", ZINT_WARN_NONCOMPLIANT, "811012345678901234567890", "259: Invalid data length for AI (8110) at position 1" }, /* couponcode */
+        /*339*/ { -1, "[8110]712345612345610104123", ZINT_WARN_NONCOMPLIANT, "8110712345612345610104123", "261: AI (8110) data position 1: Invalid Primary GS1 Co. Prefix VLI '7'" }, /* couponcode */
+        /*340*/ { -1, "[8110]A12345612345610104123", ZINT_WARN_NONCOMPLIANT, "8110A12345612345610104123", "261: AI (8110) data position 1: Non-numeric Primary GS1 Co. Prefix VLI 'A'" }, /* couponcode */
+        /*341*/ { -1, "[8110]012345A12345610104123", ZINT_WARN_NONCOMPLIANT, "8110012345A12345610104123", "261: AI (8110) data position 7: Non-numeric Primary GS1 Co. Prefix 'A'" }, /* couponcode */
+        /*342*/ { -1, "[8110]012345612345A10104123", ZINT_WARN_NONCOMPLIANT, "8110012345612345A10104123", "261: AI (8110) data position 8: Non-numeric Offer Code" }, /* couponcode */
+        /*343*/ { -1, "[8110]012345612345600104123", ZINT_WARN_NONCOMPLIANT, "8110012345612345600104123", "261: AI (8110) data position 14: Invalid Save Value VLI '0'" }, /* couponcode */
+        /*344*/ { -1, "[8110]012345612345660104123", ZINT_WARN_NONCOMPLIANT, "8110012345612345660104123", "261: AI (8110) data position 14: Invalid Save Value VLI '6'" }, /* couponcode */
+        /*345*/ { -1, "[8110]01234561234561A104123", ZINT_WARN_NONCOMPLIANT, "811001234561234561A104123", "261: AI (8110) data position 15: Non-numeric Save Value 'A'" }, /* couponcode */
+        /*346*/ { -1, "[8110]012345612345610004123", ZINT_WARN_NONCOMPLIANT, "8110012345612345610004123", "261: AI (8110) data position 16: Invalid Primary Purch. Req. VLI '0'" }, /* couponcode */
+        /*347*/ { -1, "[8110]012345612345610604123", ZINT_WARN_NONCOMPLIANT, "8110012345612345610604123", "261: AI (8110) data position 16: Invalid Primary Purch. Req. VLI '6'" }, /* couponcode */
+        /*348*/ { -1, "[8110]0123456123456101A4123", ZINT_WARN_NONCOMPLIANT, "81100123456123456101A4123", "261: AI (8110) data position 17: Non-numeric Primary Purch. Req. 'A'" }, /* couponcode */
+        /*349*/ { -1, "[8110]012345612345621251234", ZINT_WARN_NONCOMPLIANT, "8110012345612345621251234", "261: AI (8110) data position 18: Primary Purch. Req. incomplete" }, /* couponcode */
+        /*350*/ { -1, "[8110]01234561234561010A123", ZINT_WARN_NONCOMPLIANT, "811001234561234561010A123", "261: AI (8110) data position 18: Non-numeric Primary Purch. Req. Code" }, /* couponcode */
+        /*351*/ { -1, "[8110]012345612345610106123", ZINT_WARN_NONCOMPLIANT, "8110012345612345610106123", "261: AI (8110) data position 18: Invalid Primary Purch. Req. Code '6'" }, /* couponcode */
+        /*352*/ { -1, "[8110]012345612345610212412", ZINT_WARN_NONCOMPLIANT, "8110012345612345610212412", "261: AI (8110) data position 20: Primary Purch. Family Code incomplete" }, /* couponcode */
+        /*353*/ { -1, "[8110]0123456123456103123412", ZINT_WARN_NONCOMPLIANT, "81100123456123456103123412", "261: AI (8110) data position 21: Primary Purch. Family Code incomplete" }, /* couponcode */
+        /*354*/ { -1, "[8110]0123456123456103123412A", ZINT_WARN_NONCOMPLIANT, "81100123456123456103123412A", "261: AI (8110) data position 21: Non-numeric Primary Purch. Family Code" }, /* couponcode */
+        /*355*/ { -1, "[8110]01234561234561031234123", 0, "811001234561234561031234123", "" }, /* couponcode */
+        /*356*/ { -1, "[8110]612345678901212345651", ZINT_WARN_NONCOMPLIANT, "8110612345678901212345651", "261: AI (8110) data position 21: Save Value incomplete" }, /* couponcode */
+        /*357*/ { -1, "[8110]6123456789012123456512345", ZINT_WARN_NONCOMPLIANT, "81106123456789012123456512345", "261: AI (8110) data position 26: Primary Purch. Req. VLI missing" }, /* couponcode */
+        /*358*/ { -1, "[8110]61234567890121234565123455123454123", 0, "811061234567890121234565123455123454123", "" }, /* couponcode */
+        /*359*/ { -1, "[8110]61234567890121234565123455123454123A", ZINT_WARN_NONCOMPLIANT, "811061234567890121234565123455123454123A", "261: AI (8110) data position 36: Non-numeric Data Field 'A'" }, /* couponcode */
+        /*360*/ { -1, "[8110]612345678901212345651234551234541237", ZINT_WARN_NONCOMPLIANT, "8110612345678901212345651234551234541237", "261: AI (8110) data position 36: Invalid Data Field '7'" }, /* couponcode */
+        /*361*/ { -1, "[8110]612345678901212345651234551234541238", ZINT_WARN_NONCOMPLIANT, "8110612345678901212345651234551234541238", "261: AI (8110) data position 36: Invalid Data Field '8'" }, /* couponcode */
+        /*362*/ { -1, "[8110]0123456123456101041231", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231", "261: AI (8110) data position 23: Add. Purch. Rules Code incomplete" }, /* couponcode */
+        /*363*/ { -1, "[8110]0123456123456101041231A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231A", "261: AI (8110) data position 23: Non-numeric Add. Purch. Rules Code" }, /* couponcode */
+        /*364*/ { -1, "[8110]01234561234561010412314", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412314", "261: AI (8110) data position 23: Invalid Add. Purch. Rules Code '4'" }, /* couponcode */
+        /*365*/ { -1, "[8110]01234561234561010412313", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313", "261: AI (8110) data position 24: 2nd Purch. Req. VLI missing" }, /* couponcode */
+        /*366*/ { -1, "[8110]01234561234561010412313A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313A", "261: AI (8110) data position 24: Non-numeric 2nd Purch. Req. VLI 'A'" }, /* couponcode */
+        /*367*/ { -1, "[8110]012345612345610104123130", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123130", "261: AI (8110) data position 24: Invalid 2nd Purch. Req. VLI '0'" }, /* couponcode */
+        /*368*/ { -1, "[8110]012345612345610104123131", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123131", "261: AI (8110) data position 25: 2nd Purch. Req. incomplete" }, /* couponcode */
+        /*369*/ { -1, "[8110]012345612345610104123131A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123131A", "261: AI (8110) data position 25: Non-numeric 2nd Purch. Req. 'A'" }, /* couponcode */
+        /*370*/ { -1, "[8110]0123456123456101041231310", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231310", "261: AI (8110) data position 26: 2nd Purch. Req. Code incomplete" }, /* couponcode */
+        /*371*/ { -1, "[8110]0123456123456101041231310A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041231310A", "261: AI (8110) data position 26: Non-numeric 2nd Purch. Req. Code" }, /* couponcode */
+        /*372*/ { -1, "[8110]01234561234561010412313108", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313108", "261: AI (8110) data position 26: Invalid 2nd Purch. Req. Code '8'" }, /* couponcode */
+        /*373*/ { -1, "[8110]01234561234561010412313100", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100", "261: AI (8110) data position 27: 2nd Purch. Family Code incomplete" }, /* couponcode */
+        /*374*/ { -1, "[8110]01234561234561010412313100123", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100123", "261: AI (8110) data position 30: 2nd Purch. GS1 Co. Prefix VLI missing" }, /* couponcode */
+        /*375*/ { -1, "[8110]01234561234561010412313100123A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100123A", "261: AI (8110) data position 30: Non-numeric 2nd Purch. GS1 Co. Prefix VLI 'A'" }, /* couponcode */
+        /*376*/ { -1, "[8110]012345612345610104123131001239", 0, "8110012345612345610104123131001239", "" }, /* couponcode */
+        /*377*/ { -1, "[8110]01234561234561010412313100123012345", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412313100123012345", "261: AI (8110) data position 31: 2nd Purch. GS1 Co. Prefix incomplete" }, /* couponcode */
+        /*378*/ { -1, "[8110]0123456123456101041231310012311234567", 0, "81100123456123456101041231310012311234567", "" }, /* couponcode */
+        /*379*/ { -1, "[8110]0123456123456101041232", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232", "261: AI (8110) data position 23: 3rd Purch. Req. VLI missing" }, /* couponcode */
+        /*380*/ { -1, "[8110]0123456123456101041232A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232A", "261: AI (8110) data position 23: Non-numeric 3rd Purch. Req. VLI 'A'" }, /* couponcode */
+        /*381*/ { -1, "[8110]01234561234561010412326", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412326", "261: AI (8110) data position 23: Invalid 3rd Purch. Req. VLI '6'" }, /* couponcode */
+        /*382*/ { -1, "[8110]01234561234561010412321", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412321", "261: AI (8110) data position 24: 3rd Purch. Req. incomplete" }, /* couponcode */
+        /*383*/ { -1, "[8110]012345612345610104123210", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123210", "261: AI (8110) data position 25: 3rd Purch. Req. Code incomplete" }, /* couponcode */
+        /*384*/ { -1, "[8110]0123456123456101041232105", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232105", "261: AI (8110) data position 25: Invalid 3rd Purch. Req. Code '5'" }, /* couponcode */
+        /*385*/ { -1, "[8110]0123456123456101041232104", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104", "261: AI (8110) data position 26: 3rd Purch. Family Code incomplete" }, /* couponcode */
+        /*386*/ { -1, "[8110]012345612345610104123210412A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123210412A", "261: AI (8110) data position 26: Non-numeric 3rd Purch. Family Code" }, /* couponcode */
+        /*387*/ { -1, "[8110]0123456123456101041232104123", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123", "261: AI (8110) data position 29: 3rd Purch. GS1 Co. Prefix VLI missing" }, /* couponcode */
+        /*388*/ { -1, "[8110]01234561234561010412321041230", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412321041230", "261: AI (8110) data position 30: 3rd Purch. GS1 Co. Prefix incomplete" }, /* couponcode */
+        /*389*/ { -1, "[8110]0123456123456101041232104123A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123A", "261: AI (8110) data position 29: Non-numeric 3rd Purch. GS1 Co. Prefix VLI 'A'" }, /* couponcode */
+        /*390*/ { -1, "[8110]0123456123456101041232104123012345", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123012345", "261: AI (8110) data position 30: 3rd Purch. GS1 Co. Prefix incomplete" }, /* couponcode */
+        /*391*/ { -1, "[8110]0123456123456101041232104123012345A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041232104123012345A", "261: AI (8110) data position 35: Non-numeric 3rd Purch. GS1 Co. Prefix 'A'" }, /* couponcode */
+        /*392*/ { -1, "[8110]01234561234561010412321041230123456", 0, "811001234561234561010412321041230123456", "" }, /* couponcode */
+        /*393*/ { -1, "[8110]0123456123456101041233", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041233", "261: AI (8110) data position 23: Expiration Date incomplete" }, /* couponcode */
+        /*394*/ { -1, "[8110]01234561234561010412332012", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412332012", "261: AI (8110) data position 23: Expiration Date incomplete" }, /* couponcode */
+        /*395*/ { -1, "[8110]012345612345610104123320123A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123320123A", "261: AI (8110) data position 23: Non-numeric Expiration Date" }, /* couponcode */
+        /*396*/ { -1, "[8110]0123456123456101041233201232", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041233201232", "261: AI (8110) data position 27: Invalid day '32'" }, /* couponcode */
+        /*397*/ { -1, "[8110]0123456123456101041233200031", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041233200031", "261: AI (8110) data position 25: Invalid month '00'" }, /* couponcode */
+        /*398*/ { -1, "[8110]0123456123456101041233201231", 0, "81100123456123456101041233201231", "" }, /* couponcode */
+        /*399*/ { -1, "[8110]0123456123456101041234", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041234", "261: AI (8110) data position 23: Start Date incomplete" }, /* couponcode */
+        /*400*/ { -1, "[8110]01234561234561010412342012", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412342012", "261: AI (8110) data position 23: Start Date incomplete" }, /* couponcode */
+        /*401*/ { -1, "[8110]012345612345610104123420123A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123420123A", "261: AI (8110) data position 23: Non-numeric Start Date" }, /* couponcode */
+        /*402*/ { -1, "[8110]0123456123456101041234200230", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041234200230", "261: AI (8110) data position 27: Invalid day '30'" }, /* couponcode */
+        /*403*/ { -1, "[8110]0123456123456101041234201329", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041234201329", "261: AI (8110) data position 25: Invalid month '13'" }, /* couponcode */
+        /*404*/ { -1, "[8110]0123456123456101041234200229", 0, "81100123456123456101041234200229", "" }, /* couponcode */
+        /*405*/ { -1, "[8110]0123456123456101041235", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235", "261: AI (8110) data position 23: Serial Number VLI missing" }, /* couponcode */
+        /*406*/ { -1, "[8110]0123456123456101041235A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235A", "261: AI (8110) data position 23: Non-numeric Serial Number VLI 'A'" }, /* couponcode */
+        /*407*/ { -1, "[8110]01234561234561010412350", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412350", "261: AI (8110) data position 24: Serial Number incomplete" }, /* couponcode */
+        /*408*/ { -1, "[8110]0123456123456101041235012345", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235012345", "261: AI (8110) data position 24: Serial Number incomplete" }, /* couponcode */
+        /*409*/ { -1, "[8110]0123456123456101041235912345678901234", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235912345678901234", "261: AI (8110) data position 24: Serial Number incomplete" }, /* couponcode */
+        /*410*/ { -1, "[8110]0123456123456101041235912345678901234A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041235912345678901234A", "261: AI (8110) data position 38: Non-numeric Serial Number 'A'" }, /* couponcode */
+        /*411*/ { -1, "[8110]01234561234561010412359123456789012345", 0, "811001234561234561010412359123456789012345", "" }, /* couponcode */
+        /*412*/ { -1, "[8110]0123456123456101041236", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041236", "261: AI (8110) data position 23: Retailer ID VLI missing" }, /* couponcode */
+        /*413*/ { -1, "[8110]0123456123456101041236A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041236A", "261: AI (8110) data position 23: Non-numeric Retailer ID VLI 'A'" }, /* couponcode */
+        /*414*/ { -1, "[8110]01234561234561010412360", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412360", "261: AI (8110) data position 23: Invalid Retailer ID VLI '0'" }, /* couponcode */
+        /*415*/ { -1, "[8110]01234561234561010412368", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412368", "261: AI (8110) data position 23: Invalid Retailer ID VLI '8'" }, /* couponcode */
+        /*416*/ { -1, "[8110]01234561234561010412361", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412361", "261: AI (8110) data position 24: Retailer ID incomplete" }, /* couponcode */
+        /*417*/ { -1, "[8110]01234561234561010412361123456", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412361123456", "261: AI (8110) data position 24: Retailer ID incomplete" }, /* couponcode */
+        /*418*/ { -1, "[8110]01234561234561010412361123456A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412361123456A", "261: AI (8110) data position 30: Non-numeric Retailer ID 'A'" }, /* couponcode */
+        /*419*/ { -1, "[8110]012345612345610104123671234567890123", 0, "8110012345612345610104123671234567890123", "" }, /* couponcode */
+        /*420*/ { -1, "[8110]0123456123456101041239", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239", "261: AI (8110) data position 23: Save Value Code incomplete" }, /* couponcode */
+        /*421*/ { -1, "[8110]0123456123456101041239A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239A", "261: AI (8110) data position 23: Non-numeric Save Value Code" }, /* couponcode */
+        /*422*/ { -1, "[8110]01234561234561010412393", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412393", "261: AI (8110) data position 23: Invalid Save Value Code '3'" }, /* couponcode */
+        /*423*/ { -1, "[8110]01234561234561010412394", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412394", "261: AI (8110) data position 23: Invalid Save Value Code '4'" }, /* couponcode */
+        /*424*/ { -1, "[8110]01234561234561010412397", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412397", "261: AI (8110) data position 23: Invalid Save Value Code '7'" }, /* couponcode */
+        /*425*/ { -1, "[8110]01234561234561010412390", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412390", "261: AI (8110) data position 24: Save Value Applies To incomplete" }, /* couponcode */
+        /*426*/ { -1, "[8110]01234561234561010412390A", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412390A", "261: AI (8110) data position 24: Non-numeric Save Value Applies To" }, /* couponcode */
+        /*427*/ { -1, "[8110]012345612345610104123903", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123903", "261: AI (8110) data position 24: Invalid Save Value Applies To '3'" }, /* couponcode */
+        /*428*/ { -1, "[8110]012345612345610104123902", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123902", "261: AI (8110) data position 25: Store Coupon Flag incomplete" }, /* couponcode */
+        /*429*/ { -1, "[8110]012345612345610104123902A", ZINT_WARN_NONCOMPLIANT, "8110012345612345610104123902A", "261: AI (8110) data position 25: Non-numeric Store Coupon Flag" }, /* couponcode */
+        /*430*/ { -1, "[8110]0123456123456101041239029", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239029", "261: AI (8110) data position 26: Don't Multiply Flag incomplete" }, /* couponcode */
+        /*431*/ { -1, "[8110]0123456123456101041239029A", ZINT_WARN_NONCOMPLIANT, "81100123456123456101041239029A", "261: AI (8110) data position 26: Non-numeric Don't Multiply Flag" }, /* couponcode */
+        /*432*/ { -1, "[8110]01234561234561010412390292", ZINT_WARN_NONCOMPLIANT, "811001234561234561010412390292", "261: AI (8110) data position 26: Invalid Don't Multiply Flag '2'" }, /* couponcode */
+        /*433*/ { -1, "[8110]01234561234561010412390291", 0, "811001234561234561010412390291", "" }, /* couponcode */
+        /*434*/ { -1, "[8110]177777776666663100120444101105551888888821109991222222232012314200601522345678961345678990000", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (8110) at position 1" }, /* couponcode (example from GS1 AI (8112) Coupon Data Specifications Appendix A: AI (8110) vs AI (8112)) */
+        /*435*/ { -1, "[8110]177777776666663100120444101105551888888821109991222222232012314200601", 0, "8110177777776666663100120444101105551888888821109991222222232012314200601", "" }, /* couponcode */
+        /*436*/ { -1, "[8112]017777777666666223456789", 0, "8112017777777666666223456789", "" }, /* couponposoffer (example from GS1 AI (8112) Coupon Data Specifications Appendix A: AI (8110) vs AI (8112)) */
+        /*437*/ { -1, "[8112]001234561234560123456", 0, "8112001234561234560123456", "" }, /* couponposoffer */
+        /*438*/ { -1, "[8112]00123456123456012345", ZINT_WARN_NONCOMPLIANT, "811200123456123456012345", "259: Invalid data length for AI (8112) at position 1" }, /* couponposoffer */
+        /*439*/ { -1, "[8112]0012345612345601234561", ZINT_WARN_NONCOMPLIANT, "81120012345612345601234561", "261: AI (8112) data position 22: Reserved trailing characters" }, /* couponposoffer */
+        /*440*/ { -1, "[8112]061234567890121234569123456789012345", 0, "8112061234567890121234569123456789012345", "" }, /* couponposoffer */
+        /*441*/ { -1, "[8112]0612345678901212345691234567890123456", ZINT_WARN_NONCOMPLIANT, "81120612345678901212345691234567890123456", "259: Invalid data length for AI (8112) at position 1" }, /* couponposoffer */
+        /*442*/ { -1, "[8112]06123456789012123456912345678901234A", ZINT_WARN_NONCOMPLIANT, "811206123456789012123456912345678901234A", "261: AI (8112) data position 36: Non-numeric Serial Number 'A'" }, /* couponposoffer */
+        /*443*/ { -1, "[8112]06123456789012123456912345678901234", ZINT_WARN_NONCOMPLIANT, "811206123456789012123456912345678901234", "261: AI (8112) data position 22: Serial Number incomplete" }, /* couponposoffer */
+        /*444*/ { -1, "[8112]06123456789012123456812345678901234", 0, "811206123456789012123456812345678901234", "" }, /* couponposoffer */
+        /*445*/ { -1, "[8112]0612345678901212345681234567890123", ZINT_WARN_NONCOMPLIANT, "81120612345678901212345681234567890123", "261: AI (8112) data position 22: Serial Number incomplete" }, /* couponposoffer */
+        /*446*/ { -1, "[8112]0612345678901212345A0123456", ZINT_WARN_NONCOMPLIANT, "81120612345678901212345A0123456", "261: AI (8112) data position 15: Non-numeric Offer Code" }, /* couponposoffer */
+        /*447*/ { -1, "[8112]0612345678901A1234560123456", ZINT_WARN_NONCOMPLIANT, "81120612345678901A1234560123456", "261: AI (8112) data position 14: Non-numeric Coupon Funder ID 'A'" }, /* couponposoffer */
+        /*448*/ { -1, "[8112]071234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "8112071234567890121234560123456", "261: AI (8112) data position 2: Invalid Coupon Funder ID VLI '7'" }, /* couponposoffer */
+        /*449*/ { -1, "[8112]0A1234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "81120A1234567890121234560123456", "261: AI (8112) data position 2: Non-numeric Coupon Funder ID VLI 'A'" }, /* couponposoffer */
+        /*450*/ { -1, "[8112]261234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "8112261234567890121234560123456", "261: AI (8112) data position 1: Coupon Format must be 0 or 1" }, /* couponposoffer */
+        /*451*/ { -1, "[8112]A61234567890121234560123456", ZINT_WARN_NONCOMPLIANT, "8112A61234567890121234560123456", "261: AI (8112) data position 1: Non-numeric Coupon Format" }, /* couponposoffer */
+        /*452*/ { -1, "[4330]023020", 0, "4330023020", "" }, /* hyphen */
+        /*453*/ { -1, "[4330]023020-", 0, "4330023020-", "" }, /* hyphen */
+        /*454*/ { -1, "[4330]023020+", ZINT_WARN_NONCOMPLIANT, "4330023020+", "261: AI (4330) data position 7: Invalid temperature indicator (hyphen only)" }, /* hyphen */
+        /*455*/ { -1, "[4330]02302", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (4330) at position 1" }, /* hyphen */
+        /*456*/ { -1, "[4330]02302000", ZINT_ERROR_INVALID_DATA, "", "259: Invalid data length for AI (4330) at position 1" }, /* hyphen */
+        /*457*/ { -1, "[7252]0", 0, "72520", "" }, /* iso5218 */
+        /*458*/ { -1, "[7252]1", 0, "72521", "" }, /* iso5218 */
+        /*459*/ { -1, "[7252]2", 0, "72522", "" }, /* iso5218 */
+        /*460*/ { -1, "[7252]9", 0, "72529", "" }, /* iso5218 */
+        /*461*/ { -1, "[7252]3", ZINT_WARN_NONCOMPLIANT, "72523", "261: AI (7252) data position 1: Invalid biological sex code (0, 1, 2 or 9 only)" }, /* iso5218 */
+        /*462*/ { -1, "[7252]5", ZINT_WARN_NONCOMPLIANT, "72525", "261: AI (7252) data position 1: Invalid biological sex code (0, 1, 2 or 9 only)" }, /* iso5218 */
+        /*463*/ { -1, "[7252]8", ZINT_WARN_NONCOMPLIANT, "72528", "261: AI (7252) data position 1: Invalid biological sex code (0, 1, 2 or 9 only)" }, /* iso5218 */
+        /*464*/ { -1, "[7258]1/2", 0, "72581/2", "" }, /* posinseqslash */
+        /*465*/ { -1, "[7258]2/2", 0, "72582/2", "" }, /* posinseqslash */
+        /*466*/ { -1, "[7258]1/9", 0, "72581/9", "" }, /* posinseqslash */
+        /*467*/ { -1, "[7258]8/9", 0, "72588/9", "" }, /* posinseqslash */
+        /*468*/ { -1, "[7258]9/9", 0, "72589/9", "" }, /* posinseqslash */
+        /*469*/ { -1, "[7258]0/2", ZINT_WARN_NONCOMPLIANT, "72580/2", "261: AI (7258) data position 1: Sequence position cannot be zero" }, /* posinseqslash */
+        /*470*/ { -1, "[7258]1/0", ZINT_WARN_NONCOMPLIANT, "72581/0", "261: AI (7258) data position 3: Sequence total cannot be zero" }, /* posinseqslash */
+        /*471*/ { -1, "[7258]2/1", ZINT_WARN_NONCOMPLIANT, "72582/1", "261: AI (7258) data position 1: Sequence position greater than total" }, /* posinseqslash */
+        /*472*/ { -1, "[7258]111", ZINT_WARN_NONCOMPLIANT, "7258111", "261: AI (7258) data position 1: No sequence separator ('/')" }, /* posinseqslash */
+        /*473*/ { -1, "[7258]1//", ZINT_WARN_NONCOMPLIANT, "72581//", "261: AI (7258) data position 3: Single sequence separator ('/') only" }, /* posinseqslash */
+        /*474*/ { -1, "[7258]/11", ZINT_WARN_NONCOMPLIANT, "7258/11", "261: AI (7258) data position 1: Sequence separator '/' cannot start or end" }, /* posinseqslash */
+        /*475*/ { -1, "[7258]11/", ZINT_WARN_NONCOMPLIANT, "725811/", "261: AI (7258) data position 3: Sequence separator '/' cannot start or end" }, /* posinseqslash */
+        /*476*/ { -1, "[7258]1+1", ZINT_WARN_NONCOMPLIANT, "72581+1", "261: AI (7258) data position 2: Invalid character '+' in sequence" }, /* posinseqslash */
+        /*477*/ { -1, "[7258]1/A", ZINT_WARN_NONCOMPLIANT, "72581/A", "261: AI (7258) data position 3: Invalid character 'A' in sequence" }, /* posinseqslash */
+        /*478*/ { -1, "[8014]990000A35", 0, "8014990000A35", "" }, /* hasnondigit */
+        /*479*/ { -1, "[8014]990000025", ZINT_WARN_NONCOMPLIANT, "8014990000025", "261: AI (8014) data position 1: A non-digit character is required" }, /* hasnondigit */
+        /*480*/ { -1, "[7041]8", 0, "70418", "" }, /* packagetype */
+        /*481*/ { -1, "[7041]9", 0, "70419", "" }, /* packagetype */
+        /*482*/ { -1, "[7041]9[00]123456789012345675", 0, "70419\03500123456789012345675", "" }, /* packagetype */
+        /*483*/ { -1, "^70419^00123456789012345675", 0, "70419\03500123456789012345675", "" }, /* packagetype */
+        /*484*/ { GS1RAW_MODE, "70419\03500123456789012345675", 0, "70419\03500123456789012345675", "" }, /* packagetype */
+        /*485*/ { -1, "[7041]20", ZINT_WARN_NONCOMPLIANT, "704120", "261: AI (7041) data position 1: Invalid package type '20'" }, /* packagetype */
+        /*486*/ { -1, "[7041]20[00]123456789012345675", ZINT_WARN_NONCOMPLIANT, "704120\03500123456789012345675", "261: AI (7041) data position 1: Invalid package type '20'" }, /* packagetype */
+        /*487*/ { -1, "[7041]200", 0, "7041200", "" }, /* packagetype */
+        /*488*/ { -1, "[7041]200[00]123456789012345675", 0, "7041200\03500123456789012345675", "" }, /* packagetype */
+        /*489*/ { -1, "[7041]2000", ZINT_WARN_NONCOMPLIANT, "70412000", "261: AI (7041) data position 1: Invalid package type '2000'" }, /* packagetype */
+        /*490*/ { -1, "[7041]200_", ZINT_WARN_NONCOMPLIANT, "7041200_", "261: AI (7041) data position 1: Invalid package type '200_'" }, /* packagetype */
+        /*491*/ { -1, "[7041]_", ZINT_WARN_NONCOMPLIANT, "7041_", "261: AI (7041) data position 1: Invalid package type '_'" }, /* packagetype */
+        /*492*/ { -1, "[7041]_9", ZINT_WARN_NONCOMPLIANT, "7041_9", "261: AI (7041) data position 1: Invalid package type '_9'" }, /* packagetype */
+        /*493*/ { -1, "[7041]9_", ZINT_WARN_NONCOMPLIANT, "70419_", "261: AI (7041) data position 1: Invalid package type '9_'" }, /* packagetype */
+        /*494*/ { -1, "[7041]/", ZINT_WARN_NONCOMPLIANT, "7041/", "261: AI (7041) data position 1: Invalid package type '/'" }, /* packagetype */
+        /*495*/ { -1, "[7041]/9", ZINT_WARN_NONCOMPLIANT, "7041/9", "261: AI (7041) data position 1: Invalid package type '/9'" }, /* packagetype */
+        /*496*/ { -1, "[7041]9/", ZINT_WARN_NONCOMPLIANT, "70419/", "261: AI (7041) data position 1: Invalid package type '9/'" }, /* packagetype */
+        /*497*/ { -1, "[7041]0", ZINT_WARN_NONCOMPLIANT, "70410", "261: AI (7041) data position 1: Invalid package type '0'" }, /* packagetype */
+        /*498*/ { -1, "[7041]00", ZINT_WARN_NONCOMPLIANT, "704100", "261: AI (7041) data position 1: Invalid package type '00'" }, /* packagetype */
+        /*499*/ { -1, "[7041]000", ZINT_WARN_NONCOMPLIANT, "7041000", "261: AI (7041) data position 1: Invalid package type '000'" }, /* packagetype */
+        /*500*/ { -1, "[7041]0000", ZINT_WARN_NONCOMPLIANT, "70410000", "261: AI (7041) data position 1: Invalid package type '0000'" }, /* packagetype */
+        /*501*/ { -1, "[7041]1", ZINT_WARN_NONCOMPLIANT, "70411", "261: AI (7041) data position 1: Invalid package type '1'" }, /* packagetype */
+        /*502*/ { -1, "[7041]//", ZINT_WARN_NONCOMPLIANT, "7041//", "261: AI (7041) data position 1: Invalid package type '//'" }, /* packagetype */
+        /*503*/ { -1, "[7041]11", ZINT_WARN_NONCOMPLIANT, "704111", "261: AI (7041) data position 1: Invalid package type '11'" }, /* packagetype */
+        /*504*/ { -1, "[7041]1A", 0, "70411A", "" }, /* packagetype */
+        /*505*/ { -1, "[7041]1A1", ZINT_WARN_NONCOMPLIANT, "70411A1", "261: AI (7041) data position 1: Invalid package type '1A1'" }, /* packagetype */
+        /*506*/ { -1, "[7041]1_A1", ZINT_WARN_NONCOMPLIANT, "70411_A1", "261: AI (7041) data position 1: Invalid package type '1_A1'" }, /* packagetype */
+        /*507*/ { -1, "[7041]1A1_", ZINT_WARN_NONCOMPLIANT, "70411A1_", "261: AI (7041) data position 1: Invalid package type '1A1_'" }, /* packagetype */
+        /*508*/ { -1, "[7041]1B", 0, "70411B", "" }, /* packagetype */
+        /*509*/ { -1, "[7041]1W", 0, "70411W", "" }, /* packagetype */
+        /*510*/ { -1, "[7041]1X", ZINT_WARN_NONCOMPLIANT, "70411X", "261: AI (7041) data position 1: Invalid package type '1X'" }, /* packagetype */
+        /*511*/ { -1, "[7041]2A", ZINT_WARN_NONCOMPLIANT, "70412A", "261: AI (7041) data position 1: Invalid package type '2A'" }, /* packagetype */
+        /*512*/ { -1, "[7041]2B", ZINT_WARN_NONCOMPLIANT, "70412B", "261: AI (7041) data position 1: Invalid package type '2B'" }, /* packagetype */
+        /*513*/ { -1, "[7041]2C", 0, "70412C", "" }, /* packagetype */
+        /*514*/ { -1, "[7041]2D", ZINT_WARN_NONCOMPLIANT, "70412D", "261: AI (7041) data position 1: Invalid package type '2D'" }, /* packagetype */
+        /*515*/ { -1, "[7041]3A", 0, "70413A", "" }, /* packagetype */
+        /*516*/ { -1, "[7041]3H", 0, "70413H", "" }, /* packagetype */
+        /*517*/ { -1, "[7041]42", ZINT_WARN_NONCOMPLIANT, "704142", "261: AI (7041) data position 1: Invalid package type '42'" }, /* packagetype */
+        /*518*/ { -1, "[7041]43", 0, "704143", "" }, /* packagetype */
+        /*519*/ { -1, "[7041]44", 0, "704144", "" }, /* packagetype */
+        /*520*/ { -1, "[7041]45", ZINT_WARN_NONCOMPLIANT, "704145", "261: AI (7041) data position 1: Invalid package type '45'" }, /* packagetype */
+        /*521*/ { -1, "[7041]4A", 0, "70414A", "" }, /* packagetype */
+        /*522*/ { -1, "[7041]4H", 0, "70414H", "" }, /* packagetype */
+        /*523*/ { -1, "[7041]4I", ZINT_WARN_NONCOMPLIANT, "70414I", "261: AI (7041) data position 1: Invalid package type '4I'" }, /* packagetype */
+        /*524*/ { -1, "[7041]5H", 0, "70415H", "" }, /* packagetype */
+        /*525*/ { -1, "[7041]5K", ZINT_WARN_NONCOMPLIANT, "70415K", "261: AI (7041) data position 1: Invalid package type '5K'" }, /* packagetype */
+        /*526*/ { -1, "[7041]5M", 0, "70415M", "" }, /* packagetype */
+        /*527*/ { -1, "[7041]6H", 0, "70416H", "" }, /* packagetype */
+        /*528*/ { -1, "[7041]6I", ZINT_WARN_NONCOMPLIANT, "70416I", "261: AI (7041) data position 1: Invalid package type '6I'" }, /* packagetype */
+        /*529*/ { -1, "[7041]7B", 0, "70417B", "" }, /* packagetype */
+        /*530*/ { -1, "[7041]7C", ZINT_WARN_NONCOMPLIANT, "70417C", "261: AI (7041) data position 1: Invalid package type '7C'" }, /* packagetype */
+        /*531*/ { -1, "[7041]81", ZINT_WARN_NONCOMPLIANT, "704181", "261: AI (7041) data position 1: Invalid package type '81'" }, /* packagetype */
+        /*532*/ { -1, "[7041]8A", 0, "70418A", "" }, /* packagetype */
+        /*533*/ { -1, "[7041]8C", 0, "70418C", "" }, /* packagetype */
+        /*534*/ { -1, "[7041]90", ZINT_WARN_NONCOMPLIANT, "704190", "261: AI (7041) data position 1: Invalid package type '90'" }, /* packagetype */
+        /*535*/ { -1, "[7041]AA", 0, "7041AA", "" }, /* packagetype */
+        /*536*/ { -1, "[7041]AB", 0, "7041AB", "" }, /* packagetype */
+        /*537*/ { -1, "[7041]AJ", 0, "7041AJ", "" }, /* packagetype */
+        /*538*/ { -1, "[7041]AK", ZINT_WARN_NONCOMPLIANT, "7041AK", "261: AI (7041) data position 1: Invalid package type 'AK'" }, /* packagetype */
+        /*539*/ { -1, "[7041]AM", 0, "7041AM", "" }, /* packagetype */
+        /*540*/ { -1, "[7041]AP", 0, "7041AP", "" }, /* packagetype */
+        /*541*/ { -1, "[7041]AV", 0, "7041AV", "" }, /* packagetype */
+        /*542*/ { -1, "[7041]B3", ZINT_WARN_NONCOMPLIANT, "7041B3", "261: AI (7041) data position 1: Invalid package type 'B3'" }, /* packagetype */
+        /*543*/ { -1, "[7041]B4", 0, "7041B4", "" }, /* packagetype */
+        /*544*/ { -1, "[7041]BA", ZINT_WARN_NONCOMPLIANT, "7041BA", "261: AI (7041) data position 1: Invalid package type 'BA'" }, /* packagetype */
+        /*545*/ { -1, "[7041]BB", 0, "7041BB", "" }, /* packagetype */
+        /*546*/ { -1, "[7041]BG", 0, "7041BG", "" }, /* packagetype */
+        /*547*/ { -1, "[7041]BM", 0, "7041BM", "" }, /* packagetype */
+        /*548*/ { -1, "[7041]BN", 0, "7041BN", "" }, /* packagetype */
+        /*549*/ { -1, "[7041]BR", 0, "7041BR", "" }, /* packagetype */
+        /*550*/ { -1, "[7041]BZ", 0, "7041BZ", "" }, /* packagetype */
+        /*551*/ { -1, "[7041]C?", ZINT_WARN_NONCOMPLIANT, "7041C?", "261: AI (7041) data position 1: Invalid package type 'C?'" }, /* packagetype */
+        /*552*/ { -1, "[7041]CA", 0, "7041CA", "" }, /* packagetype */
+        /*553*/ { -1, "[7041]CB", 0, "7041CB", "" }, /* packagetype */
+        /*554*/ { -1, "[7041]CC", 0, "7041CC", "" }, /* packagetype */
+        /*555*/ { -1, "[7041]DA", 0, "7041DA", "" }, /* packagetype */
+        /*556*/ { -1, "[7041]DD", ZINT_WARN_NONCOMPLIANT, "7041DD", "261: AI (7041) data position 1: Invalid package type 'DD'" }, /* packagetype */
+        /*557*/ { -1, "[7041]DF", ZINT_WARN_NONCOMPLIANT, "7041DF", "261: AI (7041) data position 1: Invalid package type 'DF'" }, /* packagetype */
+        /*558*/ { -1, "[7041]DG", 0, "7041DG", "" }, /* packagetype */
+        /*559*/ { -1, "[7041]DP", 0, "7041DP", "" }, /* packagetype */
+        /*560*/ { -1, "[7041]DQ", ZINT_WARN_NONCOMPLIANT, "7041DQ", "261: AI (7041) data position 1: Invalid package type 'DQ'" }, /* packagetype */
+        /*561*/ { -1, "[7041]E0", ZINT_WARN_NONCOMPLIANT, "7041E0", "261: AI (7041) data position 1: Invalid package type 'E0'" }, /* packagetype */
+        /*562*/ { -1, "[7041]E1", 0, "7041E1", "" }, /* packagetype */
+        /*563*/ { -1, "[7041]E3", 0, "7041E3", "" }, /* packagetype */
+        /*564*/ { -1, "[7041]EB", ZINT_WARN_NONCOMPLIANT, "7041EB", "261: AI (7041) data position 1: Invalid package type 'EB'" }, /* packagetype */
+        /*565*/ { -1, "[7041]EC", 0, "7041EC", "" }, /* packagetype */
+        /*566*/ { -1, "[7041]FA", ZINT_WARN_NONCOMPLIANT, "7041FA", "261: AI (7041) data position 1: Invalid package type 'FA'" }, /* packagetype */
+        /*567*/ { -1, "[7041]FO", 0, "7041FO", "" }, /* packagetype */
+        /*568*/ { -1, "[7041]FP", 0, "7041FP", "" }, /* packagetype */
+        /*569*/ { -1, "[7041]GA", ZINT_WARN_NONCOMPLIANT, "7041GA", "261: AI (7041) data position 1: Invalid package type 'GA'" }, /* packagetype */
+        /*570*/ { -1, "[7041]GB", 0, "7041GB", "" }, /* packagetype */
+        /*571*/ { -1, "[7041]HR", 0, "7041HR", "" }, /* packagetype */
+        /*572*/ { -1, "[7041]HT", ZINT_WARN_NONCOMPLIANT, "7041HT", "261: AI (7041) data position 1: Invalid package type 'HT'" }, /* packagetype */
+        /*573*/ { -1, "[7041]IJ", ZINT_WARN_NONCOMPLIANT, "7041IJ", "261: AI (7041) data position 1: Invalid package type 'IJ'" }, /* packagetype */
+        /*574*/ { -1, "[7041]IL", 0, "7041IL", "" }, /* packagetype */
+        /*575*/ { -1, "[7041]IZ", 0, "7041IZ", "" }, /* packagetype */
+        /*576*/ { -1, "[7041]JB", 0, "7041JB", "" }, /* packagetype */
+        /*577*/ { -1, "[7041]JD", ZINT_WARN_NONCOMPLIANT, "7041JD", "261: AI (7041) data position 1: Invalid package type 'JD'" }, /* packagetype */
+        /*578*/ { -1, "[7041]KG", 0, "7041KG", "" }, /* packagetype */
+        /*579*/ { -1, "[7041]KH", ZINT_WARN_NONCOMPLIANT, "7041KH", "261: AI (7041) data position 1: Invalid package type 'KH'" }, /* packagetype */
+        /*580*/ { -1, "[7041]LA", ZINT_WARN_NONCOMPLIANT, "7041LA", "261: AI (7041) data position 1: Invalid package type 'LA'" }, /* packagetype */
+        /*581*/ { -1, "[7041]LE", 0, "7041LE", "" }, /* packagetype */
+        /*582*/ { -1, "[7041]ME", 0, "7041ME", "" }, /* packagetype */
+        /*583*/ { -1, "[7041]MP", ZINT_WARN_NONCOMPLIANT, "7041MP", "261: AI (7041) data position 1: Invalid package type 'MP'" }, /* packagetype */
+        /*584*/ { -1, "[7041]NA", 0, "7041NA", "" }, /* packagetype */
+        /*585*/ { -1, "[7041]NB", ZINT_WARN_NONCOMPLIANT, "7041NB", "261: AI (7041) data position 1: Invalid package type 'NB'" }, /* packagetype */
+        /*586*/ { -1, "[7041]OK", 0, "7041OK", "" }, /* packagetype */
+        /*587*/ { -1, "[7041]OP", ZINT_WARN_NONCOMPLIANT, "7041OP", "261: AI (7041) data position 1: Invalid package type 'OP'" }, /* packagetype */
+        /*588*/ { -1, "[7041]P1", ZINT_WARN_NONCOMPLIANT, "7041P1", "261: AI (7041) data position 1: Invalid package type 'P1'" }, /* packagetype */
+        /*589*/ { -1, "[7041]P2", 0, "7041P2", "" }, /* packagetype */
+        /*590*/ { -1, "[7041]P3", ZINT_WARN_NONCOMPLIANT, "7041P3", "261: AI (7041) data position 1: Invalid package type 'P3'" }, /* packagetype */
+        /*591*/ { -1, "[7041]PA", 0, "7041PA", "" }, /* packagetype */
+        /*592*/ { -1, "[7041]PL", 0, "7041PL", "" }, /* packagetype */
+        /*593*/ { -1, "[7041]PO", 0, "7041PO", "" }, /* packagetype */
+        /*594*/ { -1, "[7041]PQ", ZINT_WARN_NONCOMPLIANT, "7041PQ", "261: AI (7041) data position 1: Invalid package type 'PQ'" }, /* packagetype */
+        /*595*/ { -1, "[7041]PP", 0, "7041PP", "" }, /* packagetype */
+        /*596*/ { -1, "[7041]PU", 0, "7041PU", "" }, /* packagetype */
+        /*597*/ { -1, "[7041]QO", ZINT_WARN_NONCOMPLIANT, "7041QO", "261: AI (7041) data position 1: Invalid package type 'QO'" }, /* packagetype */
+        /*598*/ { -1, "[7041]QS", 0, "7041QS", "" }, /* packagetype */
+        /*599*/ { -1, "[7041]RB", ZINT_WARN_NONCOMPLIANT, "7041RB", "261: AI (7041) data position 1: Invalid package type 'RB'" }, /* packagetype */
+        /*600*/ { -1, "[7041]RC", ZINT_WARN_NONCOMPLIANT, "7041RC", "261: AI (7041) data position 1: Invalid package type 'RC'" }, /* packagetype */
+        /*601*/ { -1, "[7041]RD", 0, "7041RD", "" }, /* packagetype */
+        /*602*/ { -1, "[7041]S1", 0, "7041S1", "" }, /* packagetype */
+        /*603*/ { -1, "[7041]S2", ZINT_WARN_NONCOMPLIANT, "7041S2", "261: AI (7041) data position 1: Invalid package type 'S2'" }, /* packagetype */
+        /*604*/ { -1, "[7041]SE", 0, "7041SE", "" }, /* packagetype */
+        /*605*/ { -1, "[7041]ST", 0, "7041ST", "" }, /* packagetype */
+        /*606*/ { -1, "[7041]T0", ZINT_WARN_NONCOMPLIANT, "7041T0", "261: AI (7041) data position 1: Invalid package type 'T0'" }, /* packagetype */
+        /*607*/ { -1, "[7041]T1", 0, "7041T1", "" }, /* packagetype */
+        /*608*/ { -1, "[7041]TE", 0, "7041TE", "" }, /* packagetype */
+        /*609*/ { -1, "[7041]TR", 0, "7041TR", "" }, /* packagetype */
+        /*610*/ { -1, "[7041]TT", 0, "7041TT", "" }, /* packagetype */
+        /*611*/ { -1, "[7041]TW", 0, "7041TW", "" }, /* packagetype */
+        /*612*/ { -1, "[7041]UA", ZINT_WARN_NONCOMPLIANT, "7041UA", "261: AI (7041) data position 1: Invalid package type 'UA'" }, /* packagetype */
+        /*613*/ { -1, "[7041]UN", 0, "7041UN", "" }, /* packagetype */
+        /*614*/ { -1, "[7041]UU", ZINT_WARN_NONCOMPLIANT, "7041UU", "261: AI (7041) data position 1: Invalid package type 'UU'" }, /* packagetype */
+        /*615*/ { -1, "[7041]VK", 0, "7041VK", "" }, /* packagetype */
+        /*616*/ { -1, "[7041]WA", 0, "7041WA", "" }, /* packagetype */
+        /*617*/ { -1, "[7041]WI", ZINT_WARN_NONCOMPLIANT, "7041WI", "261: AI (7041) data position 1: Invalid package type 'WI'" }, /* packagetype */
+        /*618*/ { -1, "[7041]WR", 0, "7041WR", "" }, /* packagetype */
+        /*619*/ { -1, "[7041]X1", ZINT_WARN_NONCOMPLIANT, "7041X1", "261: AI (7041) data position 1: Invalid package type 'X1'" }, /* packagetype */
+        /*620*/ { -1, "[7041]X2", ZINT_WARN_NONCOMPLIANT, "7041X2", "261: AI (7041) data position 1: Invalid package type 'X2'" }, /* packagetype */
+        /*621*/ { -1, "[7041]X3", 0, "7041X3", "" }, /* packagetype */
+        /*622*/ { -1, "[7041]XA", 0, "7041XA", "" }, /* packagetype */
+        /*623*/ { -1, "[7041]XL", ZINT_WARN_NONCOMPLIANT, "7041XL", "261: AI (7041) data position 1: Invalid package type 'XL'" }, /* packagetype */
+        /*624*/ { -1, "[7041]YA", 0, "7041YA", "" }, /* packagetype */
+        /*625*/ { -1, "[7041]YE", ZINT_WARN_NONCOMPLIANT, "7041YE", "261: AI (7041) data position 1: Invalid package type 'YE'" }, /* packagetype */
+        /*626*/ { -1, "[7041]YZ", 0, "7041YZ", "" }, /* packagetype */
+        /*627*/ { -1, "[7041]ZA", 0, "7041ZA", "" }, /* packagetype */
+        /*628*/ { -1, "[7041]ZE", ZINT_WARN_NONCOMPLIANT, "7041ZE", "261: AI (7041) data position 1: Invalid package type 'ZE'" }, /* packagetype */
+        /*629*/ { -1, "[7041]ZY", 0, "7041ZY", "" }, /* packagetype */
+        /*630*/ { -1, "[7041]ZZ", 0, "7041ZZ", "" }, /* packagetype */
+        /*631*/ { -1, "[7041]Z_", ZINT_WARN_NONCOMPLIANT, "7041Z_", "261: AI (7041) data position 1: Invalid package type 'Z_'" }, /* packagetype */
+        /*632*/ { -1, "[7041]__", ZINT_WARN_NONCOMPLIANT, "7041__", "261: AI (7041) data position 1: Invalid package type '__'" }, /* packagetype */
+        /*633*/ { -1, "[7041]///", ZINT_WARN_NONCOMPLIANT, "7041///", "261: AI (7041) data position 1: Invalid package type '///'" }, /* packagetype */
+        /*634*/ { -1, "[7041]100", ZINT_WARN_NONCOMPLIANT, "7041100", "261: AI (7041) data position 1: Invalid package type '100'" }, /* packagetype */
+        /*635*/ { -1, "[7041]201", 0, "7041201", "" }, /* packagetype */
+        /*636*/ { -1, "[7041]202", 0, "7041202", "" }, /* packagetype */
+        /*637*/ { -1, "[7041]206", 0, "7041206", "" }, /* packagetype */
+        /*638*/ { -1, "[7041]207", ZINT_WARN_NONCOMPLIANT, "7041207", "261: AI (7041) data position 1: Invalid package type '207'" }, /* packagetype */
+        /*639*/ { -1, "[7041]210", 0, "7041210", "" }, /* packagetype */
+        /*640*/ { -1, "[7041]212", 0, "7041212", "" }, /* packagetype */
+        /*641*/ { -1, "[7041]800", ZINT_WARN_NONCOMPLIANT, "7041800", "261: AI (7041) data position 1: Invalid package type '800'" }, /* packagetype */
+        /*642*/ { -1, "[7041]900", ZINT_WARN_NONCOMPLIANT, "7041900", "261: AI (7041) data position 1: Invalid package type '900'" }, /* packagetype */
+        /*643*/ { -1, "[7041]AAE", ZINT_WARN_NONCOMPLIANT, "7041AAE", "261: AI (7041) data position 1: Invalid package type 'AAE'" }, /* packagetype */
+        /*644*/ { -1, "[7041]APE", 0, "7041APE", "" }, /* packagetype */
+        /*645*/ { -1, "[7041]APF", ZINT_WARN_NONCOMPLIANT, "7041APF", "261: AI (7041) data position 1: Invalid package type 'APF'" }, /* packagetype */
+        /*646*/ { -1, "[7041]BBC", ZINT_WARN_NONCOMPLIANT, "7041BBC", "261: AI (7041) data position 1: Invalid package type 'BBC'" }, /* packagetype */
+        /*647*/ { -1, "[7041]BGE", 0, "7041BGE", "" }, /* packagetype */
+        /*648*/ { -1, "[7041]BME", 0, "7041BME", "" }, /* packagetype */
+        /*649*/ { -1, "[7041]BRI", 0, "7041BRI", "" }, /* packagetype */
+        /*650*/ { -1, "[7041]BSI", ZINT_WARN_NONCOMPLIANT, "7041BSI", "261: AI (7041) data position 1: Invalid package type 'BSI'" }, /* packagetype */
+        /*651*/ { -1, "[7041]CAL", ZINT_WARN_NONCOMPLIANT, "7041CAL", "261: AI (7041) data position 1: Invalid package type 'CAL'" }, /* packagetype */
+        /*652*/ { -1, "[7041]CBL", 0, "7041CBL", "" }, /* packagetype */
+        /*653*/ { -1, "[7041]CCE", 0, "7041CCE", "" }, /* packagetype */
+        /*654*/ { -1, "[7041]DPE", 0, "7041DPE", "" }, /* packagetype */
+        /*655*/ { -1, "[7041]DPF", ZINT_WARN_NONCOMPLIANT, "7041DPF", "261: AI (7041) data position 1: Invalid package type 'DPF'" }, /* packagetype */
+        /*656*/ { -1, "[7041]EPE", ZINT_WARN_NONCOMPLIANT, "7041EPE", "261: AI (7041) data position 1: Invalid package type 'EPE'" }, /* packagetype */
+        /*657*/ { -1, "[7041]FOB", 0, "7041FOB", "" }, /* packagetype */
+        /*658*/ { -1, "[7041]FOC", ZINT_WARN_NONCOMPLIANT, "7041FOC", "261: AI (7041) data position 1: Invalid package type 'FOC'" }, /* packagetype */
+        /*659*/ { -1, "[7041]FPE", 0, "7041FPE", "" }, /* packagetype */
+        /*660*/ { -1, "[7041]GPE", ZINT_WARN_NONCOMPLIANT, "7041GPE", "261: AI (7041) data position 1: Invalid package type 'GPE'" }, /* packagetype */
+        /*661*/ { -1, "[7041]HPE", ZINT_WARN_NONCOMPLIANT, "7041HPE", "261: AI (7041) data position 1: Invalid package type 'HPE'" }, /* packagetype */
+        /*662*/ { -1, "[7041]IPE", ZINT_WARN_NONCOMPLIANT, "7041IPE", "261: AI (7041) data position 1: Invalid package type 'IPE'" }, /* packagetype */
+        /*663*/ { -1, "[7041]JAB", ZINT_WARN_NONCOMPLIANT, "7041JAB", "261: AI (7041) data position 1: Invalid package type 'JAB'" }, /* packagetype */
+        /*664*/ { -1, "[7041]KAB", ZINT_WARN_NONCOMPLIANT, "7041KAB", "261: AI (7041) data position 1: Invalid package type 'KAB'" }, /* packagetype */
+        /*665*/ { -1, "[7041]LAA", ZINT_WARN_NONCOMPLIANT, "7041LAA", "261: AI (7041) data position 1: Invalid package type 'LAA'" }, /* packagetype */
+        /*666*/ { -1, "[7041]LAB", 0, "7041LAB", "" }, /* packagetype */
+        /*667*/ { -1, "[7041]MPE", 0, "7041MPE", "" }, /* packagetype */
+        /*668*/ { -1, "[7041]MPF", ZINT_WARN_NONCOMPLIANT, "7041MPF", "261: AI (7041) data position 1: Invalid package type 'MPF'" }, /* packagetype */
+        /*669*/ { -1, "[7041]OPE", 0, "7041OPE", "" }, /* packagetype */
+        /*670*/ { -1, "[7041]QAE", ZINT_WARN_NONCOMPLIANT, "7041QAE", "261: AI (7041) data position 1: Invalid package type 'QAE'" }, /* packagetype */
+        /*671*/ { -1, "[7041]PAD", ZINT_WARN_NONCOMPLIANT, "7041PAD", "261: AI (7041) data position 1: Invalid package type 'PAD'" }, /* packagetype */
+        /*672*/ { -1, "[7041]PAE", 0, "7041PAE", "" }, /* packagetype */
+        /*673*/ { -1, "[7041]PLP", 0, "7041PLP", "" }, /* packagetype */
+        /*674*/ { -1, "[7041]POP", 0, "7041POP", "" }, /* packagetype */
+        /*675*/ { -1, "[7041]PPE", 0, "7041PPE", "" }, /* packagetype */
+        /*676*/ { -1, "[7041]PUE", 0, "7041PUE", "" }, /* packagetype */
+        /*677*/ { -1, "[7041]QUE", ZINT_WARN_NONCOMPLIANT, "7041QUE", "261: AI (7041) data position 1: Invalid package type 'QUE'" }, /* packagetype */
+        /*678*/ { -1, "[7041]RB0", ZINT_WARN_NONCOMPLIANT, "7041RB0", "261: AI (7041) data position 1: Invalid package type 'RB0'" }, /* packagetype */
+        /*679*/ { -1, "[7041]RB1", 0, "7041RB1", "" }, /* packagetype */
+        /*680*/ { -1, "[7041]RB3", 0, "7041RB3", "" }, /* packagetype */
+        /*681*/ { -1, "[7041]RB4", ZINT_WARN_NONCOMPLIANT, "7041RB4", "261: AI (7041) data position 1: Invalid package type 'RB4'" }, /* packagetype */
+        /*682*/ { -1, "[7041]RBA", ZINT_WARN_NONCOMPLIANT, "7041RBA", "261: AI (7041) data position 1: Invalid package type 'RBA'" }, /* packagetype */
+        /*683*/ { -1, "[7041]RCB", 0, "7041RCB", "" }, /* packagetype */
+        /*684*/ { -1, "[7041]SEC", 0, "7041SEC", "" }, /* packagetype */
+        /*685*/ { -1, "[7041]STL", 0, "7041STL", "" }, /* packagetype */
+        /*686*/ { -1, "[7041]STM", ZINT_WARN_NONCOMPLIANT, "7041STM", "261: AI (7041) data position 1: Invalid package type 'STM'" }, /* packagetype */
+        /*687*/ { -1, "[7041]TEV", 0, "7041TEV", "" }, /* packagetype */
+        /*688*/ { -1, "[7041]TTE", 0, "7041TTE", "" }, /* packagetype */
+        /*689*/ { -1, "[7041]TTF", ZINT_WARN_NONCOMPLIANT, "7041TTF", "261: AI (7041) data position 1: Invalid package type 'TTF'" }, /* packagetype */
+        /*690*/ { -1, "[7041]TWE", 0, "7041TWE", "" }, /* packagetype */
+        /*691*/ { -1, "[7041]X10", ZINT_WARN_NONCOMPLIANT, "7041X10", "261: AI (7041) data position 1: Invalid package type 'X10'" }, /* packagetype */
+        /*692*/ { -1, "[7041]X11", 0, "7041X11", "" }, /* packagetype */
+        /*693*/ { -1, "[7041]X13", ZINT_WARN_NONCOMPLIANT, "7041X13", "261: AI (7041) data position 1: Invalid package type 'X13'" }, /* packagetype */
+        /*694*/ { -1, "[7041]X14", ZINT_WARN_NONCOMPLIANT, "7041X14", "261: AI (7041) data position 1: Invalid package type 'X14'" }, /* packagetype */
+        /*695*/ { -1, "[7041]X15", 0, "7041X15", "" }, /* packagetype */
+        /*696*/ { -1, "[7041]X19", 0, "7041X19", "" }, /* packagetype */
+        /*697*/ { -1, "[7041]X20", 0, "7041X20", "" }, /* packagetype */
+        /*698*/ { -1, "[7041]X21", ZINT_WARN_NONCOMPLIANT, "7041X21", "261: AI (7041) data position 1: Invalid package type 'X21'" }, /* packagetype */
+        /*699*/ { -1, "[7041]___", ZINT_WARN_NONCOMPLIANT, "7041___", "261: AI (7041) data position 1: Invalid package type '___'" }, /* packagetype */
     };
     const int data_size = ARRAY_SIZE(data);
     int i, length, ret;

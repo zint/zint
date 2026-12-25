@@ -5019,7 +5019,7 @@ int testUtilZXingCPPCmpSegs(struct zint_symbol *symbol, char *msg, char *cmp_buf
 static int perf_samples_comp(const void *a, const void *b) {
     clock_t ca = *(const clock_t *) a;
     clock_t cb = *(const clock_t *) b;
-    return ca < cb ? -1 : ca > cb ? 1 : 0;
+    return ca < cb ? -1 : ca > cb;
 }
 
 void testUtilPerfSamplesSort(clock_t *samples, const int length) {
@@ -5050,23 +5050,34 @@ double testUtilPerfSamplesMean(const clock_t *samples, const int length) {
     return stripd(m);
 }
 
-/* Return median, assumes `sorted_samples` sorted */
-double testUtilPerfSamplesMedian(const clock_t *sorted_samples, const int length) {
+/* Return median. If `pre_sorted` set, assumes `samples` sorted, otherwise copies & sorts */
+double testUtilPerfSamplesMedian(const clock_t *samples, const int length, const int pre_sorted) {
     const int mid = length / 2;
+    const clock_t *sorted_samples = samples;
+    clock_t *buf = (clock_t *) z_alloca(sizeof(clock_t) * length);
+
     if (length == 0) {
         return 0;
+    }
+    if (!pre_sorted) {
+        memcpy(buf, samples, sizeof(clock_t) * length);
+        testUtilPerfSamplesSort(buf, length);
+        sorted_samples = buf;
     }
     if (length & 1) {
         return (double) sorted_samples[mid];
     }
-    assert(sorted_samples[mid - 1] <= sorted_samples[mid]);
     return stripd((sorted_samples[mid - 1] + sorted_samples[mid]) / 2.0);
 }
 
-/* Standard deviation with Bessel's correction (sample stddev as opposed to population stddev) */
-double testUtilPerfStdDev(const clock_t *samples, const int length, const double mean) {
+/* Standard deviation with Bessel's correction (sample stddev as opposed to population stddev).
+   If `mean` set to -1, calculates mean */
+double testUtilPerfStdDev(const clock_t *samples, const int length, double mean) {
     int i;
     double ret = 0.0;
+    if (mean == -1.0) {
+        mean = testUtilPerfSamplesMean(samples, length);
+    }
     if (mean <= 0.0) {
         return 0.0;
     }
@@ -5080,9 +5091,12 @@ double testUtilPerfStdDev(const clock_t *samples, const int length, const double
     return ret;
 }
 
-/* Coefficient of variation (CV) (percentage) (sample variance) */
-double testUtilPerfCV(const clock_t *samples, const int length, const double mean) {
+/* Coefficient of variation (CV) (percentage) (sample variance). If `mean` set to -1, calculates mean */
+double testUtilPerfCV(const clock_t *samples, const int length, double mean) {
     double cv;
+    if (mean == -1.0) {
+        mean = testUtilPerfSamplesMean(samples, length);
+    }
     if (mean <= 0.0) {
         return -1.0;
     }

@@ -96,7 +96,7 @@ static void test_perf_samples(const testCtx *const p_ctx) {
 		for (j = 0; j < data[i].length; j++) sorted_samples[j] = data[i].samples[j];
 		testUtilPerfSamplesSort(sorted_samples, data[i].length);
 
-		median_ret = testUtilPerfSamplesMedian(sorted_samples, data[i].length);
+		median_ret = testUtilPerfSamplesMedian(sorted_samples, data[i].length, 1 /*pre_sorted*/);
 		assert_equaldbl(median_ret, data[i].expected_median, "i:%d testUtilPerfSamplesMedian ret %.17g != %.17g\n",
 						i, median_ret, data[i].expected_median);
 
